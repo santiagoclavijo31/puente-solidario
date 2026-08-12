@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Puente Solidario · De Costa Rica para Colombia</title>
+<meta name="description" content="Recaudo transparente de donaciones desde Costa Rica para los afectados por el terremoto en Colombia. Cada colón y cada peso, con su comprobante.">
+<style>
+  :root{
+    --bg:#faf8f4; --surface:#ffffff; --ink:#26221c; --ink-2:#5c564c; --ink-3:#8a8478;
+    --line:#e8e3d9; --line-soft:#f0ece3;
+    --azul:#27427c; --azul-osc:#1d3260; --azul-claro:#eef2fa;
+    --amarillo:#f5b80c; --amarillo-suave:#fdf3d7;
+    --rojo:#c0392b; --verde:#2e7d4f; --verde-suave:#e9f4ee;
+    --radius:14px; --shadow:0 1px 2px rgba(38,34,28,.05),0 6px 20px -8px rgba(38,34,28,.12);
+    --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{font-family:var(--font);background:var(--bg);color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased}
+  img{max-width:100%;display:block}
+  a{color:var(--azul)}
+
+  /* ---------- banner demo ---------- */
+  #demoBanner{display:none;background:var(--amarillo-suave);border-bottom:1px solid #ecd9a0;color:#7a5c05;
+    text-align:center;padding:8px 16px;font-size:.85rem;font-weight:600}
+
+  /* ---------- header ---------- */
+  header{background:linear-gradient(160deg,var(--azul-osc) 0%,var(--azul) 55%,#33549b 100%);color:#fff;
+    padding:0 0 72px;position:relative;overflow:hidden}
+  header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:6px;
+    background:linear-gradient(90deg,var(--amarillo) 0 50%,var(--azul) 50% 75%,var(--rojo) 75% 100%)}
+  nav{max-width:1080px;margin:0 auto;padding:18px 24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .brand{font-weight:800;font-size:1.05rem;letter-spacing:.2px;display:flex;align-items:center;gap:10px}
+  .brand .flags{font-size:1.15rem;letter-spacing:2px}
+  nav .links{margin-left:auto;display:flex;gap:18px;flex-wrap:wrap}
+  nav .links a{color:rgba(255,255,255,.85);text-decoration:none;font-size:.9rem;font-weight:600}
+  nav .links a:hover{color:#fff}
+  .hero{max-width:1080px;margin:0 auto;padding:56px 24px 0;text-align:left}
+  .hero .kicker{display:inline-block;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);
+    border-radius:999px;padding:4px 14px;font-size:.8rem;font-weight:700;letter-spacing:.6px;text-transform:uppercase;margin-bottom:18px}
+  .hero h1{font-size:clamp(1.9rem,4.5vw,3rem);line-height:1.15;font-weight:800;max-width:720px}
+  .hero h1 em{font-style:normal;color:var(--amarillo)}
+  .hero p{margin-top:16px;max-width:640px;color:rgba(255,255,255,.88);font-size:1.05rem}
+  .hero .cta{margin-top:28px;display:flex;gap:12px;flex-wrap:wrap}
+  .btn{display:inline-block;padding:12px 22px;border-radius:10px;font-weight:700;text-decoration:none;font-size:.95rem;border:0;cursor:pointer}
+  .btn-primario{background:var(--amarillo);color:#3d2f04}
+  .btn-primario:hover{background:#ffc82e}
+  .btn-fantasma{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.35)}
+  .btn-fantasma:hover{background:rgba(255,255,255,.2)}
+
+  /* ---------- layout ---------- */
+  main{max-width:1080px;margin:0 auto;padding:0 24px 80px}
+  section{margin-top:64px}
+  h2{font-size:1.5rem;font-weight:800;margin-bottom:6px}
+  .sub{color:var(--ink-2);max-width:640px;margin-bottom:24px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+
+  /* ---------- stat tiles ---------- */
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:-46px;position:relative;z-index:2}
+  .stat{padding:20px 22px}
+  .stat .lbl{font-size:.78rem;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--ink-3)}
+  .stat .val{font-size:1.65rem;font-weight:800;margin-top:4px;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+  .stat .det{font-size:.82rem;color:var(--ink-2);margin-top:4px}
+  .stat.saldo{border-top:4px solid var(--verde)}
+  .stat.recaudo{border-top:4px solid var(--amarillo)}
+  .stat.gasto{border-top:4px solid var(--azul)}
+  .stat.entregas{border-top:4px solid var(--rojo)}
+
+  /* ---------- aviso ---------- */
+  .aviso{display:flex;gap:16px;padding:22px 24px;background:var(--amarillo-suave);border:1px solid #ecd9a0;border-radius:var(--radius)}
+  .aviso .icono{font-size:1.5rem;line-height:1}
+  .aviso p{font-size:.95rem;color:#5c4a10}
+  .aviso strong{color:#453705}
+
+  /* ---------- cómo donar ---------- */
+  .cuentas{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+  .cuenta{padding:20px 22px}
+  .cuenta h3{font-size:1rem;display:flex;align-items:center;gap:8px}
+  .cuenta table{width:100%;margin-top:10px;border-collapse:collapse;font-size:.9rem}
+  .cuenta td{padding:5px 0;vertical-align:top}
+  .cuenta td:first-child{color:var(--ink-3);width:38%;padding-right:10px}
+  .cuenta td:last-child{font-weight:600;word-break:break-word}
+  .nota-cuenta{margin-top:10px;font-size:.82rem;color:var(--ink-2);border-top:1px dashed var(--line);padding-top:10px}
+
+  /* ---------- necesidades ---------- */
+  .chips{display:flex;flex-wrap:wrap;gap:10px}
+  .chip{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-size:.9rem;font-weight:600;box-shadow:var(--shadow)}
+
+  /* ---------- tablas ---------- */
+  .tabla-wrap{overflow-x:auto;border-radius:var(--radius)}
+  table.datos{width:100%;border-collapse:collapse;background:var(--surface);font-size:.92rem;min-width:560px}
+  table.datos th{background:var(--azul-claro);color:var(--azul-osc);text-align:left;padding:12px 16px;font-size:.78rem;
+    letter-spacing:.5px;text-transform:uppercase;white-space:nowrap}
+  table.datos td{padding:12px 16px;border-top:1px solid var(--line-soft);vertical-align:middle}
+  table.datos tr:hover td{background:#fbfaf6}
+  .monto{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .moneda-tag{display:inline-block;font-size:.7rem;font-weight:800;letter-spacing:.4px;padding:2px 8px;border-radius:999px;margin-left:6px;vertical-align:middle}
+  .m-CRC{background:#eef2fa;color:#27427c}.m-USD{background:#e9f4ee;color:#2e7d4f}.m-COP{background:#fdf3d7;color:#7a5c05}
+  .btn-comp{background:none;border:1px solid var(--line);border-radius:8px;padding:5px 12px;font-size:.8rem;font-weight:600;
+    color:var(--azul);cursor:pointer;white-space:nowrap;font-family:var(--font)}
+  .btn-comp:hover{background:var(--azul-claro)}
+  .sin-comp{color:var(--ink-3);font-size:.82rem}
+  .vacio{padding:36px;text-align:center;color:var(--ink-3);font-size:.95rem;background:var(--surface)}
+  .pendiente{font-size:.85rem;color:var(--ink-2);margin-top:10px}
+
+  /* ---------- desglose de gastos ---------- */
+  .desglose{padding:22px 24px;margin-top:16px}
+  .desglose h3{font-size:.95rem;margin-bottom:14px;color:var(--ink-2);font-weight:700}
+  .barra-fila{display:grid;grid-template-columns:170px 1fr auto;align-items:center;gap:12px;padding:6px 0;font-size:.88rem}
+  .barra-pista{background:var(--line-soft);border-radius:4px;height:14px;position:relative}
+  .barra-relleno{background:var(--azul);border-radius:4px;height:14px;min-width:2px}
+  .barra-fila .cant{font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink-2);white-space:nowrap}
+
+  /* ---------- entregas ---------- */
+  .entregas-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+  .entrega{overflow:hidden;display:flex;flex-direction:column}
+  .entrega .fotos{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:2px;background:var(--line-soft)}
+  .entrega .fotos img{width:100%;height:150px;object-fit:cover;cursor:zoom-in;transition:opacity .15s}
+  .entrega .fotos img:hover{opacity:.88}
+  .entrega .cuerpo{padding:16px 18px}
+  .entrega .fecha{font-size:.78rem;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--ink-3)}
+  .entrega h3{font-size:1.02rem;margin:4px 0 6px}
+  .entrega p{font-size:.9rem;color:var(--ink-2)}
+
+  /* ---------- lightbox ---------- */
+  #lightbox{display:none;position:fixed;inset:0;background:rgba(20,18,14,.92);z-index:100;align-items:center;justify-content:center;padding:24px;flex-direction:column;gap:14px}
+  #lightbox.abierto{display:flex}
+  #lightbox img{max-width:min(92vw,900px);max-height:82vh;border-radius:10px;object-fit:contain}
+  #lightbox .pie{color:#d9d4ca;font-size:.9rem;text-align:center;max-width:700px}
+  #lightbox .cerrar{position:absolute;top:18px;right:22px;background:none;border:0;color:#fff;font-size:2rem;cursor:pointer;line-height:1}
+
+  footer{border-top:1px solid var(--line);margin-top:80px;padding:36px 24px 48px;text-align:center;color:var(--ink-2);font-size:.9rem}
+  footer .franja{width:120px;height:5px;border-radius:3px;margin:0 auto 20px;
+    background:linear-gradient(90deg,var(--amarillo) 0 50%,var(--azul) 50% 75%,var(--rojo) 75% 100%)}
+  footer a{font-weight:600}
+  .actualizado{font-size:.8rem;color:var(--ink-3);margin-top:8px}
+
+  @media (max-width:640px){
+    .hero{padding-top:36px}
+    .barra-fila{grid-template-columns:110px 1fr auto;font-size:.8rem}
+    section{margin-top:48px}
+  }
+</style>
+</head>
+<body>
+
+<div id="demoBanner">⚠️ MODO DEMOSTRACIÓN — Estos son datos de ejemplo. La página aún no está conectada a la base de datos real.</div>
+
+<header>
+  <nav>
+    <div class="brand"><span class="flags">🇨🇷🤝🇨🇴</span> Puente Solidario</div>
+    <div class="links">
+      <a href="#donar">Cómo donar</a>
+      <a href="#recaudo">Recaudo</a>
+      <a href="#gastos">Gastos</a>
+      <a href="#entregas">Entregas</a>
+    </div>
+  </nav>
+  <div class="hero">
+    <span class="kicker">Ayuda directa · Terremoto en Colombia</span>
+    <h1>De Costa Rica para Colombia, <em>con total transparencia</em></h1>
+    <p>Somos dos colombianos que trabajamos para una empresa de viajes costarricense. Amigos, viajeros y ticos solidarios se unieron para ayudar a los damnificados del terremoto, y aquí rendimos cuentas de cada colón, dólar y peso: cuánto entra, en qué se gasta y a quién llega.</p>
+    <div class="cta">
+      <a class="btn btn-primario" href="#donar">Quiero donar</a>
+      <a class="btn btn-fantasma" href="#recaudo">Ver las cuentas claras</a>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <!-- ESTADÍSTICAS -->
+  <div class="stats" id="stats">
+    <div class="card stat recaudo">
+      <div class="lbl">Total recaudado</div>
+      <div class="val" id="statRecaudado">—</div>
+      <div class="det" id="statRecaudadoDet"></div>
+    </div>
+    <div class="card stat gasto">
+      <div class="lbl">Invertido en ayudas</div>
+      <div class="val" id="statGastado">—</div>
+      <div class="det" id="statGastadoDet"></div>
+    </div>
+    <div class="card stat saldo">
+      <div class="lbl">Saldo disponible</div>
+      <div class="val" id="statSaldo">—</div>
+      <div class="det" id="statSaldoDet"></div>
+    </div>
+    <div class="card stat entregas">
+      <div class="lbl">Entregas realizadas</div>
+      <div class="val" id="statEntregas">—</div>
+      <div class="det" id="statEntregasDet"></div>
+    </div>
+  </div>
+
+  <!-- AVISO -->
+  <section id="quienes">
+    <div class="aviso">
+      <div class="icono">🤝</div>
+      <p><strong>Importante — quiénes somos:</strong> no somos una fundación ni una ONG. Somos <strong>dos personas naturales colombianas</strong> que trabajamos para una empresa de viajes en Costa Rica. Empezamos ayudando con recursos propios y, ante la generosidad de viajeros y costarricenses que quisieron sumarse, abrimos este canal para <strong>administrar sus donaciones como particulares</strong>, directamente en la zona afectada. El dinero se distribuye según las necesidades del momento de las personas más afectadas, y en esta página publicamos <strong>todos los comprobantes</strong>: lo recaudado, lo comprado y lo entregado. Esta es una iniciativa temporal, de buena fe y de puertas abiertas: cualquier duda, escríbenos.</p>
+    </div>
+  </section>
+
+  <!-- CÓMO DONAR -->
+  <section id="donar">
+    <h2>💛 Cómo donar</h2>
+    <p class="sub">Puedes donar desde Costa Rica o desde cualquier país. Cada aporte queda registrado en esta página con su fecha y monto (tu nombre solo aparece si tú quieres).</p>
+    <div class="cuentas" id="cuentas"></div>
+  </section>
+
+  <!-- EN QUÉ SE USA -->
+  <section id="necesidades">
+    <h2>📦 En qué se usa tu donación</h2>
+    <p class="sub">Compramos según la necesidad del momento de las familias más afectadas. Hoy las prioridades son:</p>
+    <div class="chips" id="necesidadesChips"></div>
+  </section>
+
+  <!-- RECAUDO -->
+  <section id="recaudo">
+    <h2>📥 Donaciones recibidas</h2>
+    <p class="sub">Todas las donaciones que hemos recibido, con su comprobante cuando existe. Los donantes que prefieren no aparecer se muestran como “Anónimo”.</p>
+    <div class="card tabla-wrap">
+      <table class="datos" id="tablaDonaciones">
+        <thead><tr><th>Fecha</th><th>Donante</th><th>Monto</th><th>Recibido en COP</th><th>Comprobante</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <div class="vacio" id="donacionesVacio" style="display:none">Aún no hay donaciones registradas. ¡Sé la primera persona en ayudar! 💛</div>
+    </div>
+    <div class="pendiente" id="pendienteConversion"></div>
+  </section>
+
+  <!-- GASTOS -->
+  <section id="gastos">
+    <h2>🧾 En qué hemos gastado el dinero</h2>
+    <p class="sub">Cada compra con su factura o comprobante. Así puedes seguir el recorrido completo de tu donación.</p>
+    <div class="card tabla-wrap">
+      <table class="datos" id="tablaGastos">
+        <thead><tr><th>Fecha</th><th>Descripción</th><th>Categoría</th><th>Monto (COP)</th><th>Comprobante</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <div class="vacio" id="gastosVacio" style="display:none">Aún no hay gastos registrados.</div>
+    </div>
+    <div class="card desglose" id="desgloseCard" style="display:none">
+      <h3>Distribución del gasto por categoría</h3>
+      <div id="desglose"></div>
+    </div>
+  </section>
+
+  <!-- ENTREGAS -->
+  <section id="entregas">
+    <h2>📸 Evidencias de entrega</h2>
+    <p class="sub">Fotos y detalles de cada entrega a las familias afectadas. Esto es lo que tu ayuda hace posible.</p>
+    <div class="entregas-grid" id="entregasGrid"></div>
+    <div class="card vacio" id="entregasVacio" style="display:none">Aún no hay entregas registradas. Pronto publicaremos las primeras evidencias.</div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="franja"></div>
+  <p><strong>Puente Solidario · De Costa Rica para Colombia</strong></p>
+  <p id="footerContacto"></p>
+  <p style="max-width:640px;margin:10px auto 0;font-size:.82rem;color:var(--ink-3)">
+    Iniciativa temporal de ayuda humanitaria administrada por dos personas naturales.
+    No somos una entidad sin ánimo de lucro registrada; las donaciones no generan certificados tributarios.
+    Publicamos comprobantes de todo lo recaudado, comprado y entregado.
+  </p>
+  <p class="actualizado" id="actualizado"></p>
+  <p style="margin-top:14px"><a href="admin.html" style="color:var(--ink-3);font-size:.78rem">Acceso administradores</a></p>
+</footer>
+
+<!-- LIGHTBOX -->
+<div id="lightbox" role="dialog" aria-modal="true">
+  <button class="cerrar" onclick="cerrarLightbox()" aria-label="Cerrar">×</button>
+  <img id="lightboxImg" alt="Comprobante ampliado">
+  <div class="pie" id="lightboxPie"></div>
+</div>
+
+<script src="firebase-config.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+/* ================= utilidades ================= */
+const $ = id => document.getElementById(id);
+const LOCALES = {CRC:'es-CR', USD:'en-US', COP:'es-CO'};
+function fmt(n, cur){
+  try{ return new Intl.NumberFormat(LOCALES[cur]||'es-CO',{style:'currency',currency:cur,maximumFractionDigits:0}).format(n); }
+  catch(e){ return cur+' '+Math.round(n).toLocaleString('es-CO'); }
+}
+function fechaBonita(iso){
+  if(!iso) return '';
+  const [y,m,d] = iso.split('-').map(Number);
+  const meses = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+  return `${d} ${meses[(m||1)-1]} ${y}`;
+}
+function esc(s){ const div=document.createElement('div'); div.textContent=s==null?'':String(s); return div.innerHTML; }
+
+function abrirLightbox(src, pie){
+  $('lightboxImg').src = src;
+  $('lightboxPie').textContent = pie || '';
+  $('lightbox').classList.add('abierto');
+  document.body.style.overflow='hidden';
+}
+function cerrarLightbox(){
+  $('lightbox').classList.remove('abierto');
+  document.body.style.overflow='';
+}
+$('lightbox').addEventListener('click', e=>{ if(e.target.id==='lightbox') cerrarLightbox(); });
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') cerrarLightbox(); });
+
+/* ================= datos de demostración ================= */
+const FOTO_DEMO = c => 'data:image/svg+xml;utf8,' + encodeURIComponent(
+  `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300"><rect width="400" height="300" fill="${c}"/><text x="200" y="145" font-family="Arial" font-size="20" fill="#ffffff" text-anchor="middle">📷 Foto de ejemplo</text><text x="200" y="175" font-family="Arial" font-size="14" fill="#ffffffcc" text-anchor="middle">(modo demostración)</text></svg>`);
+
+const DEMO = {
+  config: {
+    contacto: 'WhatsApp +57 300 000 0000 · puentesolidario@example.com',
+    necesidades: ['Ropa en excelente estado','Linternas','Carpas','Elementos de aseo','Toallas','Alimentos no perecederos','Efectivo para necesidades urgentes'],
+    cuentas: [
+      {pais:'🇨🇷 Costa Rica', titulo:'SINPE Móvil', datos:[['Número','+506 0000 0000'],['A nombre de','(Nombre del recaudador en CR)']], nota:'Opción más fácil desde Costa Rica.'},
+      {pais:'🇨🇷 Costa Rica', titulo:'Cuenta bancaria (BAC)', datos:[['IBAN','CR00 0000 0000 0000 0000'],['Titular','(Nombre del titular)'],['Moneda','Colones / Dólares']], nota:'Transferencia desde cualquier banco de CR.'},
+      {pais:'🌎 Internacional', titulo:'Transferencia internacional', datos:[['Medio','(Wise / Western Union / Remitly)'],['Destinatario','(Nombre en Colombia)'],['Ciudad','(Ciudad, Colombia)']], nota:'Para donantes fuera de Costa Rica.'}
+    ]
+  },
+  donaciones: [
+    {fecha:'2026-08-10', donante:'María F. (San José)', monto:25000, moneda:'CRC', equivalenteCOP:190000, comprobante:FOTO_DEMO('#27427c')},
+    {fecha:'2026-08-09', donante:'Anónimo', monto:50, moneda:'USD', equivalenteCOP:195000, comprobante:FOTO_DEMO('#2e7d4f')},
+    {fecha:'2026-08-08', donante:'Grupo de viajeros · tour Guanacaste', monto:80000, moneda:'CRC', equivalenteCOP:null, comprobante:null},
+  ],
+  gastos: [
+    {fecha:'2026-08-11', descripcion:'Mercado: arroz, atún, panela y aceite (12 familias)', categoria:'Alimentos', monto:280000, comprobante:FOTO_DEMO('#c0392b')},
+    {fecha:'2026-08-11', descripcion:'6 linternas recargables y pilas', categoria:'Linternas y carpas', monto:95000, comprobante:FOTO_DEMO('#8a6d1c')},
+  ],
+  entregas: [
+    {fecha:'2026-08-11', lugar:'Vereda El Progreso', descripcion:'Entrega de mercados y linternas a 12 familias que perdieron su vivienda.', fotos:[FOTO_DEMO('#27427c'),FOTO_DEMO('#2e7d4f')]},
+  ]
+};
+
+/* ================= carga de datos ================= */
+const configurado = window.FIREBASE_CONFIG && !String(window.FIREBASE_CONFIG.apiKey||'').includes('PEGA');
+let db = null;
+
+async function cargar(){
+  let data;
+  if(configurado && typeof firebase==='undefined'){
+    $('demoBanner').textContent='⚠️ Sin conexión a internet: no se pudieron cargar los datos. Revisa tu conexión y recarga la página.';
+    $('demoBanner').style.display='block';
+    return;
+  }
+  if(configurado){
+    firebase.initializeApp(window.FIREBASE_CONFIG);
+    db = firebase.firestore();
+    try{
+      const [cfgSnap, donSnap, gasSnap, entSnap] = await Promise.all([
+        db.collection('config').doc('general').get(),
+        db.collection('donaciones').orderBy('fecha','desc').get(),
+        db.collection('gastos').orderBy('fecha','desc').get(),
+        db.collection('entregas').orderBy('fecha','desc').get()
+      ]);
+      data = {
+        config: cfgSnap.exists ? cfgSnap.data() : {necesidades: DEMO.config.necesidades},
+        donaciones: donSnap.docs.map(d=>d.data()),
+        gastos: gasSnap.docs.map(d=>d.data()),
+        entregas: entSnap.docs.map(d=>d.data())
+      };
+    }catch(err){
+      console.error('Error cargando datos:', err);
+      $('demoBanner').textContent = '⚠️ No se pudieron cargar los datos en este momento. Intenta de nuevo en unos minutos.';
+      $('demoBanner').style.display='block';
+      return;
+    }
+  }else{
+    $('demoBanner').style.display='block';
+    data = DEMO;
+  }
+  render(data);
+}
+
+/* ================= render ================= */
+function render({config, donaciones, gastos, entregas}){
+
+  /* --- totales --- */
+  const porMoneda = {};
+  let recibidoCOP = 0, sinConvertir = 0;
+  donaciones.forEach(d=>{
+    porMoneda[d.moneda] = (porMoneda[d.moneda]||0) + (Number(d.monto)||0);
+    const eq = d.moneda==='COP' ? Number(d.monto) : Number(d.equivalenteCOP);
+    if(eq) recibidoCOP += eq; else if(d.moneda!=='COP') sinConvertir++;
+  });
+  const gastadoCOP = gastos.reduce((s,g)=>s+(Number(g.monto)||0),0);
+  const monedas = Object.keys(porMoneda);
+
+  if(monedas.length===0){
+    $('statRecaudado').textContent = fmt(0,'COP');
+  }else{
+    const principal = monedas.includes('CRC') ? 'CRC' : monedas[0];
+    $('statRecaudado').textContent = fmt(porMoneda[principal], principal);
+    $('statRecaudadoDet').textContent = monedas.filter(m=>m!==principal).map(m=>'+ '+fmt(porMoneda[m],m)).join('  ');
+  }
+  $('statGastado').textContent = fmt(gastadoCOP,'COP');
+  $('statGastadoDet').textContent = gastos.length ? gastos.length+' compras con comprobante' : '';
+  $('statSaldo').textContent = fmt(Math.max(0,recibidoCOP-gastadoCOP),'COP');
+  $('statSaldoDet').textContent = 'De '+fmt(recibidoCOP,'COP')+' ya recibidos en Colombia';
+  $('statEntregas').textContent = entregas.length;
+  $('statEntregasDet').textContent = donaciones.length+' donaciones recibidas';
+
+  /* --- cuentas --- */
+  $('cuentas').innerHTML = (config.cuentas||[]).map(c=>`
+    <div class="card cuenta">
+      <h3>${esc(c.pais)} · ${esc(c.titulo)}</h3>
+      <table>${(c.datos||[]).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join('')}</table>
+      ${c.nota?`<div class="nota-cuenta">💡 ${esc(c.nota)}</div>`:''}
+    </div>`).join('') || '<div class="card vacio">Pronto publicaremos los datos para donar.</div>';
+
+  /* --- necesidades --- */
+  $('necesidadesChips').innerHTML = (config.necesidades||[]).map(n=>`<div class="chip">${esc(n)}</div>`).join('');
+
+  /* --- donaciones --- */
+  const tbodyD = $('tablaDonaciones').querySelector('tbody');
+  if(donaciones.length===0){ $('tablaDonaciones').style.display='none'; $('donacionesVacio').style.display='block'; }
+  else tbodyD.innerHTML = donaciones.map((d,i)=>`
+    <tr>
+      <td>${fechaBonita(d.fecha)}</td>
+      <td>${esc(d.donante||'Anónimo')}</td>
+      <td class="monto">${fmt(d.monto,d.moneda)}<span class="moneda-tag m-${esc(d.moneda)}">${esc(d.moneda)}</span></td>
+      <td class="monto">${d.moneda==='COP' ? fmt(d.monto,'COP') : (d.equivalenteCOP ? fmt(d.equivalenteCOP,'COP') : '<span class="sin-comp">En proceso de cambio</span>')}</td>
+      <td>${d.comprobante?`<button class="btn-comp" onclick="verComp('don',${i})">📎 Ver comprobante</button>`:'<span class="sin-comp">—</span>'}</td>
+    </tr>`).join('');
+
+  if(sinConvertir>0) $('pendienteConversion').textContent =
+    `ℹ️ ${sinConvertir} donación(es) aún están en proceso de cambio a pesos colombianos; su equivalente aparecerá aquí apenas se reciba el dinero en Colombia.`;
+
+  /* --- gastos --- */
+  const tbodyG = $('tablaGastos').querySelector('tbody');
+  if(gastos.length===0){ $('tablaGastos').style.display='none'; $('gastosVacio').style.display='block'; }
+  else tbodyG.innerHTML = gastos.map((g,i)=>`
+    <tr>
+      <td>${fechaBonita(g.fecha)}</td>
+      <td>${esc(g.descripcion)}</td>
+      <td>${esc(g.categoria||'Otros')}</td>
+      <td class="monto">${fmt(g.monto,'COP')}</td>
+      <td>${g.comprobante?`<button class="btn-comp" onclick="verComp('gas',${i})">📎 Ver comprobante</button>`:'<span class="sin-comp">—</span>'}</td>
+    </tr>`).join('');
+
+  /* --- desglose por categoría --- */
+  if(gastos.length>0){
+    const porCat = {};
+    gastos.forEach(g=>{ const c=g.categoria||'Otros'; porCat[c]=(porCat[c]||0)+(Number(g.monto)||0); });
+    const cats = Object.entries(porCat).sort((a,b)=>b[1]-a[1]);
+    const max = cats[0][1];
+    $('desgloseCard').style.display='block';
+    $('desglose').innerHTML = cats.map(([c,v])=>`
+      <div class="barra-fila">
+        <div>${esc(c)}</div>
+        <div class="barra-pista"><div class="barra-relleno" style="width:${Math.max(2,Math.round(v/max*100))}%"></div></div>
+        <div class="cant">${fmt(v,'COP')}</div>
+      </div>`).join('');
+  }
+
+  /* --- entregas --- */
+  if(entregas.length===0){ $('entregasVacio').style.display='block'; }
+  else $('entregasGrid').innerHTML = entregas.map((e,i)=>`
+    <div class="card entrega">
+      ${(e.fotos&&e.fotos.length)?`<div class="fotos">${e.fotos.map((f,j)=>
+        `<img src="${f}" alt="Evidencia de entrega" loading="lazy" onclick="verFotoEntrega(${i},${j})">`).join('')}</div>`:''}
+      <div class="cuerpo">
+        <div class="fecha">${fechaBonita(e.fecha)}${e.lugar?' · '+esc(e.lugar):''}</div>
+        <h3>${esc(e.lugar||'Entrega de ayudas')}</h3>
+        <p>${esc(e.descripcion||'')}</p>
+      </div>
+    </div>`).join('');
+
+  /* --- footer --- */
+  if(config.contacto) $('footerContacto').textContent = '📱 '+config.contacto;
+  $('actualizado').textContent = 'Información actualizada al '+new Date().toLocaleDateString('es-CO',{day:'numeric',month:'long',year:'numeric'});
+
+  window.__data = {donaciones, gastos, entregas};
+}
+
+function verComp(tipo, i){
+  const d = tipo==='don' ? window.__data.donaciones[i] : window.__data.gastos[i];
+  const pie = tipo==='don'
+    ? `Donación de ${d.donante||'Anónimo'} · ${fmt(d.monto,d.moneda)} · ${fechaBonita(d.fecha)}`
+    : `${d.descripcion} · ${fmt(d.monto,'COP')} · ${fechaBonita(d.fecha)}`;
+  abrirLightbox(d.comprobante, pie);
+}
+function verFotoEntrega(i,j){
+  const e = window.__data.entregas[i];
+  abrirLightbox(e.fotos[j], `${e.lugar||'Entrega'} · ${fechaBonita(e.fecha)} — ${e.descripcion||''}`);
+}
+
+cargar();
+</script>
+</body>
+</html>

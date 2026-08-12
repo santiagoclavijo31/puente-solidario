@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Administración · Puente Solidario</title>
+<meta name="robots" content="noindex">
+<style>
+  :root{
+    --bg:#f4f3ef; --surface:#fff; --ink:#26221c; --ink-2:#5c564c; --ink-3:#8a8478;
+    --line:#e3ded4; --azul:#27427c; --azul-osc:#1d3260; --azul-claro:#eef2fa;
+    --amarillo:#f5b80c; --rojo:#c0392b; --rojo-suave:#fbeae8; --verde:#2e7d4f; --verde-suave:#e9f4ee;
+    --radius:12px; --shadow:0 1px 2px rgba(38,34,28,.05),0 6px 18px -8px rgba(38,34,28,.12);
+    --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:var(--font);background:var(--bg);color:var(--ink);line-height:1.55;-webkit-font-smoothing:antialiased}
+  a{color:var(--azul)}
+  .oculto{display:none!important}
+
+  /* barra superior */
+  .topbar{background:var(--azul-osc);color:#fff;padding:12px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .topbar .titulo{font-weight:800;font-size:.98rem}
+  .topbar .der{margin-left:auto;display:flex;align-items:center;gap:12px;font-size:.85rem}
+  .topbar a{color:#cdd8ef;text-decoration:none;font-weight:600}
+  .topbar button{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);color:#fff;
+    padding:6px 14px;border-radius:8px;cursor:pointer;font-weight:600;font-size:.82rem;font-family:var(--font)}
+
+  main{max-width:900px;margin:0 auto;padding:24px 20px 80px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+
+  h1{font-size:1.3rem;margin-bottom:4px}
+  h2{font-size:1.05rem;margin-bottom:12px}
+  .sub{color:var(--ink-2);font-size:.9rem;margin-bottom:18px}
+
+  /* login / setup */
+  .centrado{max-width:420px;margin:8vh auto 0;padding:32px 30px}
+  .centrado .logo{font-size:2rem;text-align:center;margin-bottom:8px}
+  .centrado h1{text-align:center}
+  .centrado .sub{text-align:center}
+
+  label{display:block;font-size:.82rem;font-weight:700;color:var(--ink-2);margin:14px 0 5px}
+  input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:9px;font-size:.95rem;
+    font-family:var(--font);background:#fff;color:var(--ink)}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--azul);outline-offset:0;border-color:var(--azul)}
+  textarea{resize:vertical;min-height:70px}
+  .fila{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media (max-width:560px){.fila{grid-template-columns:1fr}}
+
+  .btn{display:inline-block;padding:11px 20px;border-radius:9px;font-weight:700;font-size:.92rem;border:0;cursor:pointer;font-family:var(--font)}
+  .btn-azul{background:var(--azul);color:#fff}
+  .btn-azul:hover{background:var(--azul-osc)}
+  .btn-azul:disabled{opacity:.6;cursor:wait}
+  .btn-borde{background:#fff;border:1px solid var(--line);color:var(--ink-2)}
+  .btn-rojo{background:var(--rojo-suave);color:var(--rojo);border:1px solid #eccfcb;padding:6px 12px;font-size:.8rem;border-radius:8px}
+  .btn-ancho{width:100%;margin-top:20px}
+
+  .error{background:var(--rojo-suave);color:var(--rojo);border:1px solid #eccfcb;border-radius:9px;
+    padding:10px 14px;font-size:.87rem;margin-top:14px}
+  .ok{background:var(--verde-suave);color:var(--verde);border:1px solid #cbe5d6;border-radius:9px;
+    padding:10px 14px;font-size:.87rem;margin-top:14px}
+
+  /* tabs */
+  .tabs{display:flex;gap:6px;margin:20px 0 16px;flex-wrap:wrap}
+  .tab{background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 18px;font-size:.88rem;
+    font-weight:700;cursor:pointer;color:var(--ink-2);font-family:var(--font)}
+  .tab.activa{background:var(--azul);border-color:var(--azul);color:#fff}
+
+  .panel{padding:22px 24px;margin-bottom:18px}
+
+  /* resumen */
+  .mini-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:20px}
+  .mini{padding:14px 16px}
+  .mini .l{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--ink-3)}
+  .mini .v{font-size:1.15rem;font-weight:800;font-variant-numeric:tabular-nums}
+
+  /* listas */
+  .item{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid #f0ece3;font-size:.9rem}
+  .item:first-child{border-top:0}
+  .item .thumb{width:52px;height:52px;object-fit:cover;border-radius:8px;border:1px solid var(--line);flex:none;cursor:zoom-in}
+  .item .info{flex:1;min-width:0}
+  .item .info .t{font-weight:700}
+  .item .info .d{color:var(--ink-2);font-size:.83rem}
+  .item .monto{font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+
+  .foto-preview{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .foto-preview img{width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+  .ayuda{font-size:.78rem;color:var(--ink-3);margin-top:4px}
+
+  /* estado del análisis con IA */
+  .ia-status{display:none;margin-top:10px;padding:10px 14px;border-radius:9px;font-size:.87rem;border:1px solid}
+  .ia-status.analizando{display:block;background:var(--azul-claro);border-color:#c9d6ee;color:var(--azul-osc)}
+  .ia-status.listo{display:block;background:var(--verde-suave);border-color:#cbe5d6;color:var(--verde)}
+  .ia-status.error{display:block;background:var(--rojo-suave);border-color:#eccfcb;color:var(--rojo)}
+  @keyframes iaPulso{0%,100%{opacity:1}50%{opacity:.55}}
+  .ia-status.analizando{animation:iaPulso 1.4s ease-in-out infinite}
+
+  /* modal confirmación */
+  #modal{display:none;position:fixed;inset:0;background:rgba(20,18,14,.55);z-index:90;align-items:center;justify-content:center;padding:20px}
+  #modal.abierto{display:flex}
+  #modal .caja{background:#fff;border-radius:14px;max-width:380px;width:100%;padding:24px}
+  #modal .caja p{font-size:.95rem;margin-bottom:18px}
+  #modal .acciones{display:flex;gap:10px;justify-content:flex-end}
+
+  /* lightbox */
+  #lightbox{display:none;position:fixed;inset:0;background:rgba(20,18,14,.92);z-index:100;align-items:center;justify-content:center;padding:24px}
+  #lightbox.abierto{display:flex}
+  #lightbox img{max-width:92vw;max-height:85vh;border-radius:10px;object-fit:contain}
+
+  /* editor de cuentas */
+  .cuenta-editor{border:1px dashed var(--line);border-radius:10px;padding:14px;margin-top:12px;position:relative}
+  .cuenta-editor .quitar{position:absolute;top:10px;right:10px}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="titulo">🇨🇷🤝🇨🇴 Puente Solidario · Administración</div>
+  <div class="der">
+    <a href="index.html" target="_blank">Ver página pública ↗</a>
+    <button id="btnSalir" class="oculto">Cerrar sesión</button>
+  </div>
+</div>
+
+<main>
+
+  <!-- SIN CONFIGURAR -->
+  <div id="vistaSetup" class="card centrado oculto">
+    <div class="logo">⚙️</div>
+    <h1>Falta un paso</h1>
+    <p class="sub">La página todavía no está conectada a Firebase. Abre el archivo <strong>firebase-config.js</strong> y pega ahí las claves de tu proyecto (consola de Firebase ➜ Configuración del proyecto ➜ Tus apps). Luego recarga esta página.</p>
+  </div>
+
+  <!-- LOGIN -->
+  <div id="vistaLogin" class="card centrado oculto">
+    <div class="logo">🔐</div>
+    <h1>Acceso administradores</h1>
+    <p class="sub">Solo para las dos personas que administran las donaciones.</p>
+    <form id="formLogin">
+      <label>Correo electrónico</label>
+      <input type="email" id="loginEmail" required autocomplete="email">
+      <label>Contraseña</label>
+      <input type="password" id="loginPass" required autocomplete="current-password">
+      <button class="btn btn-azul btn-ancho" type="submit" id="btnLogin">Entrar</button>
+      <div id="loginError" class="error oculto"></div>
+    </form>
+  </div>
+
+  <!-- APP -->
+  <div id="vistaApp" class="oculto">
+    <h1>Hola 👋</h1>
+    <p class="sub">Registra aquí cada donación, gasto y entrega. Todo lo que guardes aparece de inmediato en la página pública.</p>
+
+    <div class="mini-stats" id="miniStats"></div>
+
+    <div class="tabs">
+      <button class="tab activa" data-tab="donaciones">📥 Donaciones</button>
+      <button class="tab" data-tab="gastos">🧾 Gastos</button>
+      <button class="tab" data-tab="entregas">📸 Entregas</button>
+      <button class="tab" data-tab="config">⚙️ Cómo donar</button>
+    </div>
+
+    <!-- DONACIONES -->
+    <div id="tab-donaciones" class="seccion">
+      <div class="card panel">
+        <h2>Registrar una donación</h2>
+        <form id="formDon">
+          <div class="fila">
+            <div><label>Fecha</label><input type="date" id="donFecha" required></div>
+            <div><label>Donante (deja vacío para “Anónimo”)</label><input type="text" id="donDonante" placeholder="Ej: María F. (San José)"></div>
+          </div>
+          <div class="fila">
+            <div><label>Monto</label><input type="number" id="donMonto" min="0" step="any" required placeholder="25000"></div>
+            <div><label>Moneda</label>
+              <select id="donMoneda">
+                <option value="CRC">₡ Colones (CRC)</option>
+                <option value="USD">$ Dólares (USD)</option>
+                <option value="COP">$ Pesos colombianos (COP)</option>
+              </select>
+            </div>
+          </div>
+          <label>Monto ya recibido en Colombia (COP) — opcional</label>
+          <input type="number" id="donEquiv" min="0" step="any" placeholder="Lo que llegó en pesos después del cambio (puedes agregarlo después)">
+          <div class="ayuda">Si aún no has cambiado el dinero, déjalo vacío; en la página aparecerá “en proceso de cambio”.</div>
+          <label>Comprobante (foto o captura) — opcional</label>
+          <input type="file" id="donFoto" accept="image/*">
+          <div class="foto-preview" id="donPreview"></div>
+          <div class="ia-status" id="donIA"></div>
+          <div class="ayuda">🤖 Al adjuntar el comprobante, la IA lo lee y rellena los campos automáticamente. Revisa y guarda.</div>
+          <button class="btn btn-azul" type="submit" style="margin-top:18px">Guardar donación</button>
+          <span id="donMsg"></span>
+        </form>
+      </div>
+      <div class="card panel">
+        <h2>Donaciones registradas</h2>
+        <div id="listaDon"></div>
+      </div>
+    </div>
+
+    <!-- GASTOS -->
+    <div id="tab-gastos" class="seccion oculto">
+      <div class="card panel">
+        <h2>Registrar un gasto</h2>
+        <form id="formGas">
+          <div class="fila">
+            <div><label>Fecha</label><input type="date" id="gasFecha" required></div>
+            <div><label>Categoría</label>
+              <select id="gasCategoria">
+                <option>Alimentos</option>
+                <option>Ropa</option>
+                <option>Linternas y carpas</option>
+                <option>Elementos de aseo</option>
+                <option>Toallas y cobijas</option>
+                <option>Transporte</option>
+                <option>Entrega en efectivo</option>
+                <option>Otros</option>
+              </select>
+            </div>
+          </div>
+          <label>Descripción</label>
+          <input type="text" id="gasDesc" required placeholder="Ej: Mercado para 12 familias (arroz, atún, aceite)">
+          <label>Monto en pesos colombianos (COP)</label>
+          <input type="number" id="gasMonto" min="0" step="any" required placeholder="280000">
+          <label>Factura o comprobante (foto) — recomendado</label>
+          <input type="file" id="gasFoto" accept="image/*">
+          <div class="foto-preview" id="gasPreview"></div>
+          <div class="ia-status" id="gasIA"></div>
+          <div class="ayuda">🤖 Al adjuntar la factura, la IA la lee y rellena los campos automáticamente. Revisa y guarda.</div>
+          <button class="btn btn-azul" type="submit" style="margin-top:18px">Guardar gasto</button>
+          <span id="gasMsg"></span>
+        </form>
+      </div>
+      <div class="card panel">
+        <h2>Gastos registrados</h2>
+        <div id="listaGas"></div>
+      </div>
+    </div>
+
+    <!-- ENTREGAS -->
+    <div id="tab-entregas" class="seccion oculto">
+      <div class="card panel">
+        <h2>Registrar una entrega</h2>
+        <form id="formEnt">
+          <div class="fila">
+            <div><label>Fecha</label><input type="date" id="entFecha" required></div>
+            <div><label>Lugar</label><input type="text" id="entLugar" required placeholder="Ej: Vereda El Progreso"></div>
+          </div>
+          <label>Descripción de la entrega</label>
+          <textarea id="entDesc" required placeholder="Qué se entregó, a cuántas familias, en qué condiciones…"></textarea>
+          <label>Fotos de la entrega (hasta 4)</label>
+          <input type="file" id="entFotos" accept="image/*" multiple>
+          <div class="foto-preview" id="entPreview"></div>
+          <div class="ayuda">Las fotos se comprimen automáticamente. Máximo 4 por entrega; si tienes más, crea otra entrega.</div>
+          <button class="btn btn-azul" type="submit" style="margin-top:18px">Guardar entrega</button>
+          <span id="entMsg"></span>
+        </form>
+      </div>
+      <div class="card panel">
+        <h2>Entregas registradas</h2>
+        <div id="listaEnt"></div>
+      </div>
+    </div>
+
+    <!-- CONFIG -->
+    <div id="tab-config" class="seccion oculto">
+      <div class="card panel">
+        <h2>Datos para donar y contacto</h2>
+        <p class="sub">Esto es lo que ven los donantes en la sección “Cómo donar”. Escribe los datos reales de tus cuentas.</p>
+        <form id="formCfg">
+          <label>Contacto público (WhatsApp, correo…)</label>
+          <input type="text" id="cfgContacto" placeholder="WhatsApp +57 300 000 0000 · correo@ejemplo.com">
+          <label>Necesidades actuales (una por línea)</label>
+          <textarea id="cfgNecesidades" rows="5" placeholder="Ropa en excelente estado&#10;Linternas&#10;Carpas"></textarea>
+          <label style="margin-top:20px">Cuentas / medios para donar</label>
+          <div id="cuentasEditor"></div>
+          <button type="button" class="btn btn-borde" id="btnAddCuenta" style="margin-top:12px">+ Agregar otro medio de donación</button>
+          <br>
+          <button class="btn btn-azul" type="submit" style="margin-top:20px">Guardar cambios</button>
+          <span id="cfgMsg"></span>
+        </form>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- modal -->
+<div id="modal">
+  <div class="caja">
+    <p id="modalTexto"></p>
+    <div class="acciones">
+      <button class="btn btn-borde" id="modalNo">Cancelar</button>
+      <button class="btn btn-azul" id="modalSi" style="background:var(--rojo)">Sí, eliminar</button>
+    </div>
+  </div>
+</div>
+
+<!-- lightbox -->
+<div id="lightbox" onclick="this.classList.remove('abierto')"><img id="lightboxImg" alt=""></div>
+
+<script src="firebase-config.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const LOCALES = {CRC:'es-CR', USD:'en-US', COP:'es-CO'};
+const fmt = (n,c)=>{try{return new Intl.NumberFormat(LOCALES[c]||'es-CO',{style:'currency',currency:c,maximumFractionDigits:0}).format(n)}catch(e){return c+' '+n}};
+const fechaBonita = iso=>{if(!iso)return'';const[y,m,d]=iso.split('-').map(Number);const M=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];return`${d} ${M[(m||1)-1]} ${y}`};
+const esc = s=>{const d=document.createElement('div');d.textContent=s==null?'':String(s);return d.innerHTML};
+const hoy = ()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+
+/* ---------- arranque ---------- */
+const configurado = window.FIREBASE_CONFIG && !String(window.FIREBASE_CONFIG.apiKey||'').includes('PEGA');
+let db=null, auth=null;
+
+if(!configurado){
+  $('vistaSetup').classList.remove('oculto');
+}else if(typeof firebase==='undefined'){
+  $('vistaSetup').classList.remove('oculto');
+  $('vistaSetup').querySelector('.sub').textContent='Sin conexión a internet: no se pudieron cargar los componentes de Firebase. Revisa tu conexión y recarga la página.';
+}else{
+  firebase.initializeApp(window.FIREBASE_CONFIG);
+  db = firebase.firestore();
+  auth = firebase.auth();
+  auth.onAuthStateChanged(user=>{
+    if(user){
+      $('vistaLogin').classList.add('oculto');
+      $('vistaApp').classList.remove('oculto');
+      $('btnSalir').classList.remove('oculto');
+      cargarTodo();
+    }else{
+      $('vistaApp').classList.add('oculto');
+      $('btnSalir').classList.add('oculto');
+      $('vistaLogin').classList.remove('oculto');
+    }
+  });
+}
+
+$('formLogin').addEventListener('submit', async e=>{
+  e.preventDefault();
+  $('btnLogin').disabled=true; $('loginError').classList.add('oculto');
+  try{
+    await auth.signInWithEmailAndPassword($('loginEmail').value.trim(), $('loginPass').value);
+  }catch(err){
+    const msgs={'auth/invalid-credential':'Correo o contraseña incorrectos.','auth/user-not-found':'Ese usuario no existe.','auth/wrong-password':'Contraseña incorrecta.','auth/too-many-requests':'Demasiados intentos. Espera unos minutos.'};
+    $('loginError').textContent = msgs[err.code] || 'No se pudo iniciar sesión: '+err.message;
+    $('loginError').classList.remove('oculto');
+  }
+  $('btnLogin').disabled=false;
+});
+$('btnSalir').addEventListener('click', ()=>auth.signOut());
+
+/* ---------- tabs ---------- */
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('activa'));
+  t.classList.add('activa');
+  document.querySelectorAll('.seccion').forEach(s=>s.classList.add('oculto'));
+  $('tab-'+t.dataset.tab).classList.remove('oculto');
+}));
+
+/* ---------- compresión de fotos ---------- */
+function comprimirFoto(file, maxLado, maxChars){
+  return new Promise((res,rej)=>{
+    const fr = new FileReader();
+    fr.onerror = ()=>rej(new Error('No se pudo leer la imagen'));
+    fr.onload = ()=>{
+      const img = new Image();
+      img.onerror = ()=>rej(new Error('Archivo de imagen no válido'));
+      img.onload = ()=>{
+        let w=img.width, h=img.height;
+        const escala = Math.min(1, maxLado/Math.max(w,h));
+        w=Math.round(w*escala); h=Math.round(h*escala);
+        const cv=document.createElement('canvas'); cv.width=w; cv.height=h;
+        cv.getContext('2d').drawImage(img,0,0,w,h);
+        let q=0.75, out=cv.toDataURL('image/jpeg',q);
+        while(out.length>maxChars && q>0.35){ q-=0.1; out=cv.toDataURL('image/jpeg',q); }
+        if(out.length>maxChars){ // último recurso: reducir tamaño
+          cv.width=Math.round(w*0.7); cv.height=Math.round(h*0.7);
+          cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+          out=cv.toDataURL('image/jpeg',0.5);
+        }
+        res(out);
+      };
+      img.src = fr.result;
+    };
+    fr.readAsDataURL(file);
+  });
+}
+function previsualizar(input, contId, maxLado, maxChars, multiple, destino, alTerminar){
+  input.addEventListener('change', async ()=>{
+    const cont=$(contId); cont.innerHTML='';
+    destino.length=0;
+    const files=[...input.files].slice(0, multiple?4:1);
+    for(const f of files){
+      try{
+        const durl=await comprimirFoto(f, maxLado, maxChars);
+        destino.push(durl);
+        const im=document.createElement('img'); im.src=durl; cont.appendChild(im);
+      }catch(e){ alert('Una imagen no se pudo procesar: '+e.message); }
+    }
+    if(alTerminar && destino.length) alTerminar(destino[0]);
+  });
+}
+const donFotoData=[], gasFotoData=[], entFotosData=[];
+previsualizar($('donFoto'),'donPreview',1280,480000,false,donFotoData, d=>analizarConIA('donacion', d));
+previsualizar($('gasFoto'),'gasPreview',1280,480000,false,gasFotoData, d=>analizarConIA('gasto', d));
+previsualizar($('entFotos'),'entPreview',1000,220000,true,entFotosData);
+
+/* ---------- análisis del comprobante con IA (Claude vía Netlify) ---------- */
+function ponerSiVacioONuevo(id, valor){
+  if(valor===null || valor===undefined || valor==='') return;
+  $(id).value = valor;
+}
+async function analizarConIA(contexto, imagen){
+  const caja = $(contexto==='donacion' ? 'donIA' : 'gasIA');
+  if(location.protocol==='file:'){
+    caja.className='ia-status error';
+    caja.textContent='🤖 El análisis con IA funciona cuando el sitio está publicado en Netlify (no al abrir el archivo directamente). Llena los campos a mano por ahora.';
+    return;
+  }
+  caja.className='ia-status analizando';
+  caja.textContent='🤖 La IA está leyendo el comprobante…';
+  try{
+    const idToken = await auth.currentUser.getIdToken();
+    const resp = await fetch('/api/analizar-comprobante', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ imagen, contexto, idToken })
+    });
+    const data = await resp.json();
+    if(!resp.ok || !data.ok) throw new Error(data.error || ('Error '+resp.status));
+    const r = data.resultado || {};
+
+    if(contexto==='donacion'){
+      ponerSiVacioONuevo('donFecha', r.fecha);
+      ponerSiVacioONuevo('donMonto', r.monto);
+      if(r.moneda && ['CRC','USD','COP'].includes(r.moneda)) $('donMoneda').value = r.moneda;
+      if(r.donante && !/^(anónimo|anonimo|null)$/i.test(String(r.donante))) ponerSiVacioONuevo('donDonante', r.donante);
+    }else{
+      ponerSiVacioONuevo('gasFecha', r.fecha);
+      ponerSiVacioONuevo('gasMonto', r.monto);
+      ponerSiVacioONuevo('gasDesc', r.descripcion);
+      if(r.categoria){
+        const op=[...$('gasCategoria').options].find(o=>o.value.toLowerCase()===String(r.categoria).toLowerCase());
+        if(op) $('gasCategoria').value=op.value;
+      }
+      if(r.tipo==='donacion'){
+        caja.className='ia-status error';
+        caja.textContent='🤖 Ojo: este comprobante parece una DONACIÓN recibida, no un gasto. Revisa si va en la otra pestaña.';
+        return;
+      }
+    }
+    if(contexto==='donacion' && r.tipo==='gasto'){
+      caja.className='ia-status error';
+      caja.textContent='🤖 Ojo: este comprobante parece un GASTO (factura de compra), no una donación. Revisa si va en la otra pestaña.';
+      return;
+    }
+
+    const conf = r.confianza!=null ? Math.round(r.confianza*100)+'% de confianza. ' : '';
+    caja.className='ia-status listo';
+    caja.textContent='✓ Campos rellenados por la IA ('+conf+(r.descripcion?('“'+r.descripcion+'”. '):'')+(r.notas?(' '+r.notas):'')+') — revisa y pulsa Guardar.';
+  }catch(err){
+    caja.className='ia-status error';
+    caja.textContent='🤖 No se pudo analizar: '+err.message+' — llena los campos a mano.';
+  }
+}
+
+/* ---------- confirmación ---------- */
+function confirmar(texto){
+  return new Promise(res=>{
+    $('modalTexto').textContent=texto;
+    $('modal').classList.add('abierto');
+    const fin=v=>{$('modal').classList.remove('abierto');$('modalSi').onclick=$('modalNo').onclick=null;res(v)};
+    $('modalSi').onclick=()=>fin(true);
+    $('modalNo').onclick=()=>fin(false);
+  });
+}
+function verFoto(src){ $('lightboxImg').src=src; $('lightbox').classList.add('abierto'); }
+
+function aviso(spanId, texto, esError){
+  const s=$(spanId);
+  s.innerHTML=`<span style="margin-left:10px;font-size:.85rem;font-weight:700;color:${esError?'var(--rojo)':'var(--verde)'}">${texto}</span>`;
+  setTimeout(()=>s.innerHTML='',4000);
+}
+
+/* ---------- datos ---------- */
+let cacheDon=[], cacheGas=[], cacheEnt=[];
+
+async function cargarTodo(){
+  $('donFecha').value=$('gasFecha').value=$('entFecha').value=hoy();
+  await Promise.all([cargarDon(),cargarGas(),cargarEnt(),cargarCfg()]);
+  pintarMiniStats();
+}
+
+function pintarMiniStats(){
+  const porMoneda={}; let recibido=0;
+  cacheDon.forEach(d=>{
+    porMoneda[d.moneda]=(porMoneda[d.moneda]||0)+(Number(d.monto)||0);
+    const eq=d.moneda==='COP'?Number(d.monto):Number(d.equivalenteCOP);
+    if(eq) recibido+=eq;
+  });
+  const gastado=cacheGas.reduce((s,g)=>s+(Number(g.monto)||0),0);
+  const chips=Object.entries(porMoneda).map(([m,v])=>`<div class="card mini"><div class="l">Recaudado ${m}</div><div class="v">${fmt(v,m)}</div></div>`).join('');
+  $('miniStats').innerHTML = chips +
+    `<div class="card mini"><div class="l">Recibido en COP</div><div class="v">${fmt(recibido,'COP')}</div></div>` +
+    `<div class="card mini"><div class="l">Gastado</div><div class="v">${fmt(gastado,'COP')}</div></div>` +
+    `<div class="card mini"><div class="l">Saldo</div><div class="v">${fmt(Math.max(0,recibido-gastado),'COP')}</div></div>`;
+}
+
+/* --- donaciones --- */
+async function cargarDon(){
+  const snap=await db.collection('donaciones').orderBy('fecha','desc').get();
+  cacheDon=snap.docs.map(d=>({id:d.id,...d.data()}));
+  $('listaDon').innerHTML = cacheDon.length? cacheDon.map(d=>`
+    <div class="item">
+      ${d.comprobante?`<img class="thumb" src="${d.comprobante}" onclick="verFoto(this.src)" alt="">`:''}
+      <div class="info">
+        <div class="t">${esc(d.donante||'Anónimo')}</div>
+        <div class="d">${fechaBonita(d.fecha)}${d.equivalenteCOP?' · recibido '+fmt(d.equivalenteCOP,'COP'):(d.moneda!=='COP'?' · <b>falta registrar el cambio a COP</b>':'')}</div>
+      </div>
+      <div class="monto">${fmt(d.monto,d.moneda)}</div>
+      <button class="btn-rojo" onclick="borrar('donaciones','${d.id}','esta donación')">Eliminar</button>
+    </div>`).join('') : '<p class="sub">Aún no hay donaciones.</p>';
+}
+$('formDon').addEventListener('submit', async e=>{
+  e.preventDefault();
+  try{
+    await db.collection('donaciones').add({
+      fecha:$('donFecha').value,
+      donante:$('donDonante').value.trim()||'Anónimo',
+      monto:Number($('donMonto').value),
+      moneda:$('donMoneda').value,
+      equivalenteCOP:$('donEquiv').value?Number($('donEquiv').value):null,
+      comprobante:donFotoData[0]||null,
+      creado:firebase.firestore.FieldValue.serverTimestamp()
+    });
+    e.target.reset(); $('donPreview').innerHTML=''; donFotoData.length=0; $('donFecha').value=hoy();
+    aviso('donMsg','✓ Donación guardada');
+    await cargarDon(); pintarMiniStats();
+  }catch(err){ aviso('donMsg','Error: '+err.message,true); }
+});
+
+/* --- gastos --- */
+async function cargarGas(){
+  const snap=await db.collection('gastos').orderBy('fecha','desc').get();
+  cacheGas=snap.docs.map(d=>({id:d.id,...d.data()}));
+  $('listaGas').innerHTML = cacheGas.length? cacheGas.map(g=>`
+    <div class="item">
+      ${g.comprobante?`<img class="thumb" src="${g.comprobante}" onclick="verFoto(this.src)" alt="">`:''}
+      <div class="info">
+        <div class="t">${esc(g.descripcion)}</div>
+        <div class="d">${fechaBonita(g.fecha)} · ${esc(g.categoria||'Otros')}</div>
+      </div>
+      <div class="monto">${fmt(g.monto,'COP')}</div>
+      <button class="btn-rojo" onclick="borrar('gastos','${g.id}','este gasto')">Eliminar</button>
+    </div>`).join('') : '<p class="sub">Aún no hay gastos.</p>';
+}
+$('formGas').addEventListener('submit', async e=>{
+  e.preventDefault();
+  try{
+    await db.collection('gastos').add({
+      fecha:$('gasFecha').value,
+      descripcion:$('gasDesc').value.trim(),
+      categoria:$('gasCategoria').value,
+      monto:Number($('gasMonto').value),
+      comprobante:gasFotoData[0]||null,
+      creado:firebase.firestore.FieldValue.serverTimestamp()
+    });
+    e.target.reset(); $('gasPreview').innerHTML=''; gasFotoData.length=0; $('gasFecha').value=hoy();
+    aviso('gasMsg','✓ Gasto guardado');
+    await cargarGas(); pintarMiniStats();
+  }catch(err){ aviso('gasMsg','Error: '+err.message,true); }
+});
+
+/* --- entregas --- */
+async function cargarEnt(){
+  const snap=await db.collection('entregas').orderBy('fecha','desc').get();
+  cacheEnt=snap.docs.map(d=>({id:d.id,...d.data()}));
+  $('listaEnt').innerHTML = cacheEnt.length? cacheEnt.map(en=>`
+    <div class="item">
+      ${(en.fotos&&en.fotos[0])?`<img class="thumb" src="${en.fotos[0]}" onclick="verFoto(this.src)" alt="">`:''}
+      <div class="info">
+        <div class="t">${esc(en.lugar)}</div>
+        <div class="d">${fechaBonita(en.fecha)} · ${esc((en.descripcion||'').slice(0,90))}${(en.descripcion||'').length>90?'…':''} · ${(en.fotos||[]).length} foto(s)</div>
+      </div>
+      <button class="btn-rojo" onclick="borrar('entregas','${en.id}','esta entrega')">Eliminar</button>
+    </div>`).join('') : '<p class="sub">Aún no hay entregas.</p>';
+}
+$('formEnt').addEventListener('submit', async e=>{
+  e.preventDefault();
+  try{
+    await db.collection('entregas').add({
+      fecha:$('entFecha').value,
+      lugar:$('entLugar').value.trim(),
+      descripcion:$('entDesc').value.trim(),
+      fotos:[...entFotosData],
+      creado:firebase.firestore.FieldValue.serverTimestamp()
+    });
+    e.target.reset(); $('entPreview').innerHTML=''; entFotosData.length=0; $('entFecha').value=hoy();
+    aviso('entMsg','✓ Entrega guardada');
+    await cargarEnt(); pintarMiniStats();
+  }catch(err){ aviso('entMsg','Error: '+err.message,true); }
+});
+
+/* --- eliminar --- */
+async function borrar(col,id,nombre){
+  if(!await confirmar(`¿Seguro que quieres eliminar ${nombre}? Esta acción no se puede deshacer.`)) return;
+  await db.collection(col).doc(id).delete();
+  await Promise.all([cargarDon(),cargarGas(),cargarEnt()]);
+  pintarMiniStats();
+}
+
+/* --- configuración --- */
+function filaCuenta(c={}){
+  const div=document.createElement('div');
+  div.className='cuenta-editor';
+  div.innerHTML=`
+    <button type="button" class="btn-rojo quitar" onclick="this.parentElement.remove()">Quitar</button>
+    <div class="fila">
+      <div><label>País / ámbito</label><input class="ce-pais" placeholder="🇨🇷 Costa Rica" value="${esc(c.pais||'')}"></div>
+      <div><label>Título del medio</label><input class="ce-titulo" placeholder="SINPE Móvil / Cuenta BAC / Nequi…" value="${esc(c.titulo||'')}"></div>
+    </div>
+    <label>Datos (uno por línea, formato Etiqueta: Valor)</label>
+    <textarea class="ce-datos" rows="3" placeholder="Número: +506 0000 0000&#10;A nombre de: Nombre Apellido">${esc((c.datos||[]).map(p=>p.join(': ')).join('\n'))}</textarea>
+    <label>Nota (opcional)</label>
+    <input class="ce-nota" placeholder="Opción más fácil desde Costa Rica" value="${esc(c.nota||'')}">`;
+  return div;
+}
+$('btnAddCuenta').addEventListener('click',()=>$('cuentasEditor').appendChild(filaCuenta()));
+
+async function cargarCfg(){
+  const doc=await db.collection('config').doc('general').get();
+  const c=doc.exists?doc.data():{};
+  $('cfgContacto').value=c.contacto||'';
+  $('cfgNecesidades').value=(c.necesidades||['Ropa en excelente estado','Linternas','Carpas','Elementos de aseo','Toallas','Alimentos no perecederos','Efectivo para necesidades urgentes']).join('\n');
+  $('cuentasEditor').innerHTML='';
+  (c.cuentas&&c.cuentas.length?c.cuentas:[{}]).forEach(x=>$('cuentasEditor').appendChild(filaCuenta(x)));
+}
+$('formCfg').addEventListener('submit', async e=>{
+  e.preventDefault();
+  const cuentas=[...document.querySelectorAll('.cuenta-editor')].map(el=>({
+    pais:el.querySelector('.ce-pais').value.trim(),
+    titulo:el.querySelector('.ce-titulo').value.trim(),
+    datos:el.querySelector('.ce-datos').value.split('\n').map(l=>l.trim()).filter(Boolean)
+      .map(l=>{const i=l.indexOf(':');return i>0?[l.slice(0,i).trim(),l.slice(i+1).trim()]:['Dato',l]}),
+    nota:el.querySelector('.ce-nota').value.trim()
+  })).filter(c=>c.titulo);
+  try{
+    await db.collection('config').doc('general').set({
+      contacto:$('cfgContacto').value.trim(),
+      necesidades:$('cfgNecesidades').value.split('\n').map(l=>l.trim()).filter(Boolean),
+      cuentas,
+      actualizado:firebase.firestore.FieldValue.serverTimestamp()
+    });
+    aviso('cfgMsg','✓ Cambios guardados');
+  }catch(err){ aviso('cfgMsg','Error: '+err.message,true); }
+});
+</script>
+</body>
+</html>
