@@ -17,11 +17,16 @@ service cloud.firestore {
     // ---------- quién es administrador ----------
     // No basta con "estar autenticado": Firebase permite crear cuentas
     // con la clave web pública, así que exigimos el correo exacto.
+    //
+    // Si añades o quitas a alguien aquí, hazlo TAMBIÉN en las dos funciones
+    // de netlify/functions/ (constante ADMINS_POR_DEFECTO), o esa persona
+    // podrá guardar pero no usar la IA.
     function esAdmin() {
       return request.auth != null
         && request.auth.token.email != null
         && request.auth.token.email.lower() in [
-             'santiagoclavijo31@gmail.com'
+             'santiagoclavijo31@gmail.com',
+             'lauresstrepo1717@gmail.com'
            ];
     }
 

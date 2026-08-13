@@ -17,7 +17,8 @@
 // ================================================================
 
 const FIREBASE_API_KEY = "AIzaSyCG0yGzhcANq0z9S2CV4MGKCVWj4pWjM7U";
-const ADMINS_POR_DEFECTO = ["santiagoclavijo31@gmail.com"];
+// Debe coincidir con la lista esAdmin() de firestore.rules.
+const ADMINS_POR_DEFECTO = ["santiagoclavijo31@gmail.com", "lauresstrepo1717@gmail.com"];
 const MODELO = process.env.MODELO_IA || "claude-sonnet-4-5";
 const MAX_RESUMEN_CHARS = 250_000;
 const TIMEOUT_MS = 60_000;

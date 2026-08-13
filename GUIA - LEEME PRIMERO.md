@@ -13,28 +13,26 @@ Sitio de transparencia de donaciones para los damnificados del terremoto de **Pe
 
 ---
 
-## 🔴 Lo que tienes que hacer TÚ (2 pasos)
+## ✅ Todo está publicado y funcionando
 
-### 1. Publicar las reglas de seguridad nuevas
+El código está en GitHub y desplegado en Netlify, y las reglas de seguridad ya están
+publicadas en Firebase. No te queda ningún paso pendiente.
 
-Sin esto, el panel no podrá guardar y el sitio queda menos protegido.
+### Quién puede administrar
 
-1. Entra a https://console.firebase.google.com/project/ayudas-colombia/firestore/rules
-2. Borra lo que haya y **pega el contenido completo de `firestore.rules`**
-3. Clic en **Publicar**
+Solo estos dos correos:
 
-Si la consola marca algún error en rojo, avísame y lo corrijo.
+- `santiagoclavijo31@gmail.com`
+- `lauresstrepo1717@gmail.com`
 
-### 2. Crear tu usuario administrador (si aún no existe)
-
-1. Entra a https://console.firebase.google.com/project/ayudas-colombia/authentication/users
-2. **Agregar usuario** → `santiagoclavijo31@gmail.com` + una contraseña segura
-
-> ⚠️ **Solo ese correo puede administrar.** Ahora las reglas exigen el correo exacto,
-> no basta con "estar registrado". Antes, cualquiera podía crearse una cuenta con la
-> clave pública de Firebase y escribir en la base de datos: **eso ya está cerrado.**
-> Si algún día quieres cambiar de correo o agregar a otra persona, hay que
-> cambiarlo en `firestore.rules` (lista `esAdmin`) y volver a publicar.
+> ⚠️ Las reglas exigen el **correo exacto**, no basta con "estar registrado". Antes
+> cualquiera podía crearse una cuenta con la clave pública de Firebase y escribir en la
+> base de datos: **eso ya está cerrado.**
+>
+> Para añadir o quitar a alguien hay que cambiarlo en **tres sitios** y volver a publicar:
+> la lista `esAdmin()` de `firestore.rules` y la constante `ADMINS_POR_DEFECTO` de los dos
+> archivos de `netlify/functions/`. Si se cambia solo uno, esa persona podrá guardar datos
+> pero no usar la IA (o al revés). Pídemelo y lo hago de una vez.
 
 ---
 

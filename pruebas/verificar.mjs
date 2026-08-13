@@ -178,6 +178,22 @@ const listaDon = (reglas.match(/'fecha','donante','monto','moneda','equivalenteC
 camposDon.forEach(c => chequear(`reglas permiten "${c}" en /donaciones`, listaDon.includes(`'${c}'`)));
 
 chequear('reglas exigen correo de administrador', /token\.email\.lower\(\) in \[/.test(reglas));
+
+// La lista de administradores tiene que ser la MISMA en las reglas y en las dos funciones,
+// o alguien podría guardar datos pero no usar la IA (o al revés).
+{
+  const enReglas = [...(reglas.match(/token\.email\.lower\(\) in \[([\s\S]*?)\]/) || ['', ''])[1]
+    .matchAll(/'([^']+)'/g)].map(m => m[1]).sort();
+  chequear('las reglas listan al menos un administrador', enReglas.length > 0);
+  for (const f of ['analizar-comprobante.mjs', 'contabilidad.mjs']) {
+    const src = fs.readFileSync(path.join(RAIZ, 'netlify/functions', f), 'utf8');
+    const enFuncion = [...(src.match(/ADMINS_POR_DEFECTO = \[([\s\S]*?)\]/) || ['', ''])[1]
+      .matchAll(/"([^"]+)"/g)].map(m => m[1]).sort();
+    chequear(`${f}: su lista de admins coincide con las reglas`,
+      JSON.stringify(enFuncion) === JSON.stringify(enReglas),
+      'reglas=' + enReglas.join(',') + ' | función=' + enFuncion.join(','));
+  }
+}
 chequear('reglas ya no permiten escribir a cualquier autenticado', !/allow write: if request\.auth != null/.test(reglas));
 chequear('reglas bloquean comprobantes que no sean imagen', reglas.includes('data:image/'));
 chequear('auditoría es de solo-agregar', /match \/auditoria[\s\S]*?allow update, delete: if false;/.test(reglas));

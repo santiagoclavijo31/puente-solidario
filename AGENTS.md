@@ -24,8 +24,13 @@ privado de administración + lectura de comprobantes y auditoría contable con I
    que deja escribir a CUALQUIER cuenta creada con la clave web pública) y la
    colección `auditoria` es rechazada, así que el historial no se guarda
    (falla en silencio, por diseño: `auditar()` va en try/catch).
-3. **Usuario admin en Firebase Auth**: debe existir `santiagoclavijo31@gmail.com`.
-   Solo ese correo puede escribir (está en la lista `esAdmin()` de las reglas).
+3. **Administradores** (ambos existen ya en Firebase Auth):
+   `santiagoclavijo31@gmail.com` y `lauresstrepo1717@gmail.com`.
+   La lista está en TRES sitios y hay que mantenerlos sincronizados:
+   `esAdmin()` de `firestore.rules` y `ADMINS_POR_DEFECTO` de las dos funciones
+   de `netlify/functions/`. Hay una prueba que comprueba que coinciden
+   (`pruebas/verificar.mjs`). En Netlify se puede sobrescribir con la variable
+   de entorno `ADMIN_EMAILS` (correos separados por comas).
 
 > Orden importante si alguna vez se repite el proceso: **primero el código, después las
 > reglas.** Al revés se rompe el panel, porque las reglas nuevas exigen el campo `estado`

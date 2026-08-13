@@ -55,6 +55,10 @@ console.log('\n== /api/analizar-comprobante ==');
   r = await leer(await analizar(pedir({ imagen: 'no-soy-una-imagen', idToken: 'x'.repeat(40) })));
   chequear('acepta el correo admin en mayúsculas y rechaza la imagen falsa', r.status === 400 && /Formato de imagen/.test(r.body.error));
 
+  simularFetch({ correo: 'lauresstrepo1717@gmail.com' });
+  r = await leer(await analizar(pedir({ imagen: 'no-soy-una-imagen', idToken: 'x'.repeat(40) })));
+  chequear('el segundo administrador (Laura) también entra', r.status === 400 && /Formato de imagen/.test(r.body.error));
+
   simularFetch({ correo: 'santiagoclavijo31@gmail.com' });
   r = await leer(await analizar(pedir({ imagen: 'data:image/jpeg;base64,' + 'A'.repeat(2_000_000), idToken: 'x'.repeat(40) })));
   chequear('rechaza imágenes gigantes', r.status === 413);
@@ -100,6 +104,10 @@ console.log('\n== /api/contabilidad ==');
   simularFetch({ correo: 'otro@gmail.com' });
   let r = await leer(await contable(pedir({ idToken: 'x'.repeat(40), resumen })));
   chequear('BLOQUEA a quien no es el administrador', r.status === 401);
+
+  simularFetch({ correo: 'lauresstrepo1717@gmail.com', respuestaIA: { estado: 'ok', resumen: 'Bien', hallazgos: [] } });
+  r = await leer(await contable(pedir({ idToken: 'x'.repeat(40), resumen })));
+  chequear('el segundo administrador (Laura) SÍ puede auditar', r.status === 200 && r.body.ok);
 
   simularFetch({ correo: 'santiagoclavijo31@gmail.com' });
   r = await leer(await contable(pedir({ idToken: 'x'.repeat(40), resumen: { foto: IMG } })));
