@@ -4,12 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Administración · Puente Solidario</title>
-<meta name="robots" content="noindex">
+<meta name="robots" content="noindex, nofollow">
 <style>
   :root{
     --bg:#f4f3ef; --surface:#fff; --ink:#26221c; --ink-2:#5c564c; --ink-3:#8a8478;
     --line:#e3ded4; --azul:#27427c; --azul-osc:#1d3260; --azul-claro:#eef2fa;
-    --amarillo:#f5b80c; --rojo:#c0392b; --rojo-suave:#fbeae8; --verde:#2e7d4f; --verde-suave:#e9f4ee;
+    --amarillo:#f5b80c; --amarillo-suave:#fdf3d7; --amarillo-borde:#ecd9a0;
+    --rojo:#c0392b; --rojo-suave:#fbeae8; --verde:#2e7d4f; --verde-suave:#e9f4ee;
     --radius:12px; --shadow:0 1px 2px rgba(38,34,28,.05),0 6px 18px -8px rgba(38,34,28,.12);
     --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
   }
@@ -18,26 +19,27 @@
   a{color:var(--azul)}
   .oculto{display:none!important}
 
-  /* barra superior */
   .topbar{background:var(--azul-osc);color:#fff;padding:12px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
   .topbar .titulo{font-weight:800;font-size:.98rem}
-  .topbar .der{margin-left:auto;display:flex;align-items:center;gap:12px;font-size:.85rem}
+  .topbar .der{margin-left:auto;display:flex;align-items:center;gap:12px;font-size:.85rem;flex-wrap:wrap}
   .topbar a{color:#cdd8ef;text-decoration:none;font-weight:600}
+  .topbar .quien{color:#9fb0d4;font-size:.78rem}
   .topbar button{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);color:#fff;
     padding:6px 14px;border-radius:8px;cursor:pointer;font-weight:600;font-size:.82rem;font-family:var(--font)}
 
-  main{max-width:900px;margin:0 auto;padding:24px 20px 80px}
+  #barraRed{display:none;background:var(--rojo-suave);color:var(--rojo);text-align:center;padding:8px;font-size:.85rem;font-weight:700;border-bottom:1px solid #eccfcb}
+
+  main{max-width:940px;margin:0 auto;padding:24px 20px 90px}
   .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
 
   h1{font-size:1.3rem;margin-bottom:4px}
   h2{font-size:1.05rem;margin-bottom:12px}
+  h3{font-size:.95rem;margin-bottom:10px}
   .sub{color:var(--ink-2);font-size:.9rem;margin-bottom:18px}
 
-  /* login / setup */
   .centrado{max-width:420px;margin:8vh auto 0;padding:32px 30px}
   .centrado .logo{font-size:2rem;text-align:center;margin-bottom:8px}
-  .centrado h1{text-align:center}
-  .centrado .sub{text-align:center}
+  .centrado h1,.centrado .sub{text-align:center}
 
   label{display:block;font-size:.82rem;font-weight:700;color:var(--ink-2);margin:14px 0 5px}
   input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:9px;font-size:.95rem;
@@ -48,66 +50,121 @@
   @media (max-width:560px){.fila{grid-template-columns:1fr}}
 
   .btn{display:inline-block;padding:11px 20px;border-radius:9px;font-weight:700;font-size:.92rem;border:0;cursor:pointer;font-family:var(--font)}
+  .btn:disabled{opacity:.55;cursor:wait}
   .btn-azul{background:var(--azul);color:#fff}
-  .btn-azul:hover{background:var(--azul-osc)}
-  .btn-azul:disabled{opacity:.6;cursor:wait}
+  .btn-azul:hover:not(:disabled){background:var(--azul-osc)}
+  .btn-verde{background:var(--verde);color:#fff}
+  .btn-verde:hover:not(:disabled){background:#256b42}
   .btn-borde{background:#fff;border:1px solid var(--line);color:var(--ink-2)}
-  .btn-rojo{background:var(--rojo-suave);color:var(--rojo);border:1px solid #eccfcb;padding:6px 12px;font-size:.8rem;border-radius:8px}
+  .btn-borde:hover:not(:disabled){background:#faf9f6}
+  .btn-mini{padding:6px 12px;font-size:.8rem;border-radius:8px;font-weight:700;cursor:pointer;font-family:var(--font);border:1px solid var(--line);background:#fff;color:var(--ink-2)}
+  .btn-rojo{background:var(--rojo-suave);color:var(--rojo);border:1px solid #eccfcb}
+  .btn-ok{background:var(--verde);color:#fff;border:1px solid var(--verde)}
   .btn-ancho{width:100%;margin-top:20px}
 
-  .error{background:var(--rojo-suave);color:var(--rojo);border:1px solid #eccfcb;border-radius:9px;
-    padding:10px 14px;font-size:.87rem;margin-top:14px}
-  .ok{background:var(--verde-suave);color:var(--verde);border:1px solid #cbe5d6;border-radius:9px;
-    padding:10px 14px;font-size:.87rem;margin-top:14px}
+  .error{background:var(--rojo-suave);color:var(--rojo);border:1px solid #eccfcb;border-radius:9px;padding:10px 14px;font-size:.87rem;margin-top:14px}
+  .ok{background:var(--verde-suave);color:var(--verde);border:1px solid #cbe5d6;border-radius:9px;padding:10px 14px;font-size:.87rem;margin-top:14px}
 
-  /* tabs */
   .tabs{display:flex;gap:6px;margin:20px 0 16px;flex-wrap:wrap}
   .tab{background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 18px;font-size:.88rem;
     font-weight:700;cursor:pointer;color:var(--ink-2);font-family:var(--font)}
   .tab.activa{background:var(--azul);border-color:var(--azul);color:#fff}
+  .badge{background:var(--rojo);color:#fff;border-radius:999px;padding:1px 8px;font-size:.72rem;margin-left:6px;font-weight:800}
 
   .panel{padding:22px 24px;margin-bottom:18px}
 
-  /* resumen */
-  .mini-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:20px}
+  .mini-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:10px;margin-bottom:20px}
   .mini{padding:14px 16px}
   .mini .l{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--ink-3)}
   .mini .v{font-size:1.15rem;font-weight:800;font-variant-numeric:tabular-nums}
+  .mini.neg .v{color:var(--rojo)}
+  .mini.destacada{border-top:3px solid var(--verde)}
 
-  /* listas */
-  .item{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid #f0ece3;font-size:.9rem}
+  .item{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid #f0ece3;font-size:.9rem;flex-wrap:wrap}
   .item:first-child{border-top:0}
   .item .thumb{width:52px;height:52px;object-fit:cover;border-radius:8px;border:1px solid var(--line);flex:none;cursor:zoom-in}
-  .item .info{flex:1;min-width:0}
+  .item .sinfoto{width:52px;height:52px;border-radius:8px;border:1px dashed var(--line);flex:none;display:flex;align-items:center;
+    justify-content:center;font-size:.62rem;color:var(--ink-3);text-align:center;line-height:1.1}
+  .item .info{flex:1;min-width:180px}
   .item .info .t{font-weight:700}
   .item .info .d{color:var(--ink-2);font-size:.83rem}
   .item .monto{font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .item .acciones{display:flex;gap:6px;flex-wrap:wrap}
+
+  .pill{display:inline-block;font-size:.68rem;font-weight:800;letter-spacing:.3px;padding:2px 8px;border-radius:999px;vertical-align:middle}
+  .p-verificada{background:var(--verde-suave);color:var(--verde)}
+  .p-pendiente{background:var(--amarillo-suave);color:#7a5c05}
+  .p-rechazada{background:var(--rojo-suave);color:var(--rojo)}
 
   .foto-preview{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
   .foto-preview img{width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
   .ayuda{font-size:.78rem;color:var(--ink-3);margin-top:4px}
 
-  /* estado del análisis con IA */
   .ia-status{display:none;margin-top:10px;padding:10px 14px;border-radius:9px;font-size:.87rem;border:1px solid}
-  .ia-status.analizando{display:block;background:var(--azul-claro);border-color:#c9d6ee;color:var(--azul-osc)}
+  .ia-status.analizando{display:block;background:var(--azul-claro);border-color:#c9d6ee;color:var(--azul-osc);animation:iaPulso 1.4s ease-in-out infinite}
   .ia-status.listo{display:block;background:var(--verde-suave);border-color:#cbe5d6;color:var(--verde)}
   .ia-status.error{display:block;background:var(--rojo-suave);border-color:#eccfcb;color:var(--rojo)}
   @keyframes iaPulso{0%,100%{opacity:1}50%{opacity:.55}}
-  .ia-status.analizando{animation:iaPulso 1.4s ease-in-out infinite}
 
-  /* modal confirmación */
+  .tarjeta-verif{border:1px solid var(--amarillo-borde);background:#fffdf7;border-radius:10px;padding:16px;margin-top:14px}
+  .tarjeta-verif .cabeza{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
+  .tarjeta-verif .comp{width:96px;height:96px;object-fit:cover;border-radius:8px;border:1px solid var(--line);cursor:zoom-in;flex:none}
+  .tarjeta-verif .nocomp{width:96px;height:96px;border-radius:8px;border:1px dashed var(--line);display:flex;align-items:center;
+    justify-content:center;font-size:.7rem;color:var(--ink-3);text-align:center;flex:none}
+  .tarjeta-verif .cuerpo{flex:1;min-width:250px}
+  .origen{font-size:.75rem;color:var(--ink-3);margin-bottom:6px}
+  .mensaje-donante{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:.85rem;margin:8px 0;color:var(--ink-2)}
+  .acciones-verif{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+
+  .alerta{display:flex;gap:10px;padding:11px 14px;border-radius:9px;font-size:.87rem;margin-top:8px;border:1px solid;align-items:flex-start}
+  .a-alta{background:var(--rojo-suave);border-color:#eccfcb;color:#8e2b20}
+  .a-media{background:var(--amarillo-suave);border-color:var(--amarillo-borde);color:#6b5307}
+  .a-baja{background:var(--azul-claro);border-color:#c9d6ee;color:var(--azul-osc)}
+  .alerta .ico{flex:none}
+
+  .barra-fila{display:grid;grid-template-columns:150px 1fr auto;align-items:center;gap:12px;padding:5px 0;font-size:.86rem}
+  .barra-pista{background:#f0ece3;border-radius:4px;height:13px}
+  .barra-relleno{background:var(--azul);border-radius:4px;height:13px;min-width:2px}
+  .barra-fila .cant{font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink-2);white-space:nowrap}
+
+  table.mini-tabla{width:100%;border-collapse:collapse;font-size:.86rem;margin-top:8px}
+  table.mini-tabla th{text-align:left;color:var(--ink-3);font-size:.72rem;text-transform:uppercase;letter-spacing:.4px;padding:6px 8px;border-bottom:1px solid var(--line)}
+  table.mini-tabla td{padding:7px 8px;border-bottom:1px solid #f4f1ea;font-variant-numeric:tabular-nums}
+
+  .informe{border:1px solid var(--line);border-radius:10px;padding:16px;margin-top:14px;background:#fcfbf8}
+  .informe .estado{display:inline-block;font-size:.72rem;font-weight:800;padding:3px 10px;border-radius:999px;margin-bottom:10px}
+  .e-ok{background:var(--verde-suave);color:var(--verde)}
+  .e-atencion{background:var(--amarillo-suave);color:#7a5c05}
+  .e-critico{background:var(--rojo-suave);color:var(--rojo)}
+  .informe h4{font-size:.88rem;margin:14px 0 6px}
+  .informe ul{margin:0 0 0 18px;font-size:.87rem;color:var(--ink-2)}
+  .informe li{margin-bottom:5px}
+  .hallazgo{border-left:3px solid var(--line);padding:6px 0 6px 12px;margin-top:10px}
+  .hallazgo.n-alta{border-color:var(--rojo)}
+  .hallazgo.n-media{border-color:var(--amarillo)}
+  .hallazgo.n-baja{border-color:var(--azul)}
+  .hallazgo .t{font-weight:700;font-size:.9rem}
+  .hallazgo .d{font-size:.86rem;color:var(--ink-2)}
+  .hallazgo .a{font-size:.85rem;margin-top:3px}
+  .mensaje-publico{background:var(--azul-claro);border:1px solid #c9d6ee;border-radius:9px;padding:12px 14px;font-size:.88rem;margin-top:12px}
+
+  .log{font-size:.82rem;color:var(--ink-2);border-top:1px solid #f0ece3;padding:7px 0;display:flex;gap:10px;flex-wrap:wrap}
+  .log .cuando{color:var(--ink-3);white-space:nowrap;font-variant-numeric:tabular-nums}
+
   #modal{display:none;position:fixed;inset:0;background:rgba(20,18,14,.55);z-index:90;align-items:center;justify-content:center;padding:20px}
   #modal.abierto{display:flex}
-  #modal .caja{background:#fff;border-radius:14px;max-width:380px;width:100%;padding:24px}
-  #modal .caja p{font-size:.95rem;margin-bottom:18px}
-  #modal .acciones{display:flex;gap:10px;justify-content:flex-end}
+  #modal .caja{background:#fff;border-radius:14px;max-width:420px;width:100%;padding:24px}
+  #modal .caja p{font-size:.95rem;margin-bottom:18px;white-space:pre-line}
+  #modal .acciones{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
 
-  /* lightbox */
+  #editor{display:none;position:fixed;inset:0;background:rgba(20,18,14,.55);z-index:95;align-items:center;justify-content:center;padding:20px;overflow-y:auto}
+  #editor.abierto{display:flex}
+  #editor .caja{background:#fff;border-radius:14px;max-width:520px;width:100%;padding:24px;max-height:90vh;overflow-y:auto}
+
   #lightbox{display:none;position:fixed;inset:0;background:rgba(20,18,14,.92);z-index:100;align-items:center;justify-content:center;padding:24px}
   #lightbox.abierto{display:flex}
   #lightbox img{max-width:92vw;max-height:85vh;border-radius:10px;object-fit:contain}
 
-  /* editor de cuentas */
   .cuenta-editor{border:1px dashed var(--line);border-radius:10px;padding:14px;margin-top:12px;position:relative}
   .cuenta-editor .quitar{position:absolute;top:10px;right:10px}
 </style>
@@ -117,10 +174,12 @@
 <div class="topbar">
   <div class="titulo">🤝🇨🇴 Puente Solidario · Administración</div>
   <div class="der">
-    <a href="index.html" target="_blank">Ver página pública ↗</a>
+    <span class="quien" id="quien"></span>
+    <a href="index.html" target="_blank" rel="noopener">Ver página pública ↗</a>
     <button id="btnSalir" class="oculto">Cerrar sesión</button>
   </div>
 </div>
+<div id="barraRed">⚠️ Sin conexión a internet. No se puede guardar nada hasta que vuelva la señal.</div>
 
 <main>
 
@@ -128,14 +187,14 @@
   <div id="vistaSetup" class="card centrado oculto">
     <div class="logo">⚙️</div>
     <h1>Falta un paso</h1>
-    <p class="sub">La página todavía no está conectada a Firebase. Abre el archivo <strong>firebase-config.js</strong> y pega ahí las claves de tu proyecto (consola de Firebase ➜ Configuración del proyecto ➜ Tus apps). Luego recarga esta página.</p>
+    <p class="sub" id="setupTexto">La página todavía no está conectada a Firebase. Abre el archivo <strong>firebase-config.js</strong> y pega ahí las claves de tu proyecto (consola de Firebase ➜ Configuración del proyecto ➜ Tus apps). Luego recarga esta página.</p>
   </div>
 
   <!-- LOGIN -->
   <div id="vistaLogin" class="card centrado oculto">
     <div class="logo">🔐</div>
     <h1>Acceso administradores</h1>
-    <p class="sub">Solo para las dos personas que administran las donaciones.</p>
+    <p class="sub">Solo para quien administra las donaciones.</p>
     <form id="formLogin">
       <label>Correo electrónico</label>
       <input type="email" id="loginEmail" required autocomplete="email">
@@ -149,65 +208,69 @@
   <!-- APP -->
   <div id="vistaApp" class="oculto">
     <h1>Hola 👋</h1>
-    <p class="sub">Registra aquí cada donación, gasto y entrega. Todo lo que guardes aparece de inmediato en la página pública.</p>
+    <p class="sub">Todo lo que entra queda <strong>en verificación</strong> hasta que tú lo apruebes. Solo lo verificado aparece en la página pública y suma a las cuentas.</p>
 
     <div class="mini-stats" id="miniStats"></div>
 
     <div class="tabs">
-      <button class="tab activa" data-tab="donaciones">📥 Donaciones</button>
-      <button class="tab" data-tab="reportes">📨 Reportes <span id="repBadge" style="display:none;background:var(--rojo);color:#fff;border-radius:999px;padding:1px 8px;font-size:.72rem;margin-left:4px"></span></button>
+      <button class="tab activa" data-tab="verificacion">✅ Por verificar <span id="badgeVerif" class="badge" style="display:none"></span></button>
+      <button class="tab" data-tab="donaciones">📥 Donaciones</button>
       <button class="tab" data-tab="gastos">🧾 Gastos</button>
       <button class="tab" data-tab="entregas">📸 Entregas</button>
+      <button class="tab" data-tab="contabilidad">🧮 Contabilidad</button>
       <button class="tab" data-tab="config">⚙️ Cómo donar</button>
     </div>
 
-    <!-- DONACIONES -->
-    <div id="tab-donaciones" class="seccion">
+    <!-- ================= VERIFICACIÓN ================= -->
+    <div id="tab-verificacion" class="seccion">
+      <div class="card panel">
+        <h2>Bandeja de verificación</h2>
+        <p class="sub">Aquí llega todo: lo que reportan los donantes desde la página y lo que registras tú.
+          Revisa el comprobante, corrige lo que haga falta y verifica. <strong>Nada se publica hasta que tú lo verifiques.</strong></p>
+        <div id="listaVerif"></div>
+      </div>
+    </div>
+
+    <!-- ================= DONACIONES ================= -->
+    <div id="tab-donaciones" class="seccion oculto">
       <div class="card panel">
         <h2>Registrar una donación</h2>
+        <p class="sub">Quedará en la bandeja “Por verificar”. Cuando la verifiques, se publica y suma a las cuentas.</p>
         <form id="formDon">
           <div class="fila">
             <div><label>Fecha</label><input type="date" id="donFecha" required></div>
-            <div><label>Donante (deja vacío para “Anónimo”)</label><input type="text" id="donDonante" placeholder="Ej: María F. (San José)"></div>
+            <div><label>Donante (deja vacío para “Anónimo”)</label><input type="text" id="donDonante" maxlength="80" placeholder="Ej: María F."></div>
           </div>
           <div class="fila">
-            <div><label>Monto</label><input type="number" id="donMonto" min="0" step="any" required placeholder="25000"></div>
+            <div><label>Monto</label><input type="number" id="donMonto" min="0" step="any" required placeholder="250000"></div>
             <div><label>Moneda</label>
               <select id="donMoneda">
-                <option value="CRC">₡ Colones (CRC)</option>
-                <option value="USD">$ Dólares (USD)</option>
                 <option value="COP">$ Pesos colombianos (COP)</option>
+                <option value="USD">$ Dólares (USD)</option>
+                <option value="EUR">€ Euros (EUR)</option>
+                <option value="CRC">₡ Colones (CRC)</option>
               </select>
             </div>
           </div>
           <label>Monto ya recibido en Colombia (COP) — opcional</label>
-          <input type="number" id="donEquiv" min="0" step="any" placeholder="Lo que llegó en pesos después del cambio (puedes agregarlo después)">
-          <div class="ayuda">Si aún no has cambiado el dinero, déjalo vacío; en la página aparecerá “en proceso de cambio”.</div>
+          <input type="number" id="donEquiv" min="0" step="any" placeholder="Lo que llegó en pesos después del cambio">
+          <div class="ayuda">Si aún no has cambiado el dinero, déjalo vacío: en la página aparecerá “en proceso de cambio” y no sumará al saldo hasta que lo completes.</div>
           <label>Comprobante (foto o captura) — opcional</label>
           <input type="file" id="donFoto" accept="image/*">
           <div class="foto-preview" id="donPreview"></div>
           <div class="ia-status" id="donIA"></div>
-          <div class="ayuda">🤖 Al adjuntar el comprobante, la IA lo lee y rellena los campos automáticamente. Revisa y guarda.</div>
-          <button class="btn btn-azul" type="submit" style="margin-top:18px">Guardar donación</button>
+          <div class="ayuda">🤖 Al adjuntar el comprobante, la IA lo lee y rellena los campos. Revisa siempre antes de guardar.</div>
+          <button class="btn btn-azul" type="submit" id="btnDon" style="margin-top:18px">Guardar donación</button>
           <span id="donMsg"></span>
         </form>
       </div>
       <div class="card panel">
-        <h2>Donaciones registradas</h2>
+        <h2>Todas las donaciones</h2>
         <div id="listaDon"></div>
       </div>
     </div>
 
-    <!-- REPORTES DE DONANTES -->
-    <div id="tab-reportes" class="seccion oculto">
-      <div class="card panel">
-        <h2>Donaciones reportadas por los donantes</h2>
-        <p class="sub">Esto es lo que los donantes enviaron desde la página pública. Revisa (o deja que la IA lea el comprobante), corrige lo que haga falta y aprueba para que aparezca publicada como donación.</p>
-        <div id="listaRep"></div>
-      </div>
-    </div>
-
-    <!-- GASTOS -->
+    <!-- ================= GASTOS ================= -->
     <div id="tab-gastos" class="seccion oculto">
       <div class="card panel">
         <h2>Registrar un gasto</h2>
@@ -216,27 +279,22 @@
             <div><label>Fecha</label><input type="date" id="gasFecha" required></div>
             <div><label>Categoría</label>
               <select id="gasCategoria">
-                <option>Alimentos</option>
-                <option>Ropa</option>
-                <option>Linternas y carpas</option>
-                <option>Elementos de aseo</option>
-                <option>Toallas y cobijas</option>
-                <option>Transporte</option>
-                <option>Entrega en efectivo</option>
-                <option>Otros</option>
+                <option>Alimentos</option><option>Ropa</option><option>Linternas y carpas</option>
+                <option>Elementos de aseo</option><option>Toallas y cobijas</option><option>Transporte</option>
+                <option>Entrega en efectivo</option><option>Otros</option>
               </select>
             </div>
           </div>
           <label>Descripción</label>
-          <input type="text" id="gasDesc" required placeholder="Ej: Mercado para 12 familias (arroz, atún, aceite)">
+          <input type="text" id="gasDesc" required maxlength="200" placeholder="Ej: Mercado para 12 familias (arroz, atún, aceite)">
           <label>Monto en pesos colombianos (COP)</label>
           <input type="number" id="gasMonto" min="0" step="any" required placeholder="280000">
           <label>Factura o comprobante (foto) — recomendado</label>
           <input type="file" id="gasFoto" accept="image/*">
           <div class="foto-preview" id="gasPreview"></div>
           <div class="ia-status" id="gasIA"></div>
-          <div class="ayuda">🤖 Al adjuntar la factura, la IA la lee y rellena los campos automáticamente. Revisa y guarda.</div>
-          <button class="btn btn-azul" type="submit" style="margin-top:18px">Guardar gasto</button>
+          <div class="ayuda">🤖 Al adjuntar la factura, la IA la lee y rellena los campos. Revisa siempre antes de guardar.</div>
+          <button class="btn btn-azul" type="submit" id="btnGas" style="margin-top:18px">Guardar gasto</button>
           <span id="gasMsg"></span>
         </form>
       </div>
@@ -246,22 +304,22 @@
       </div>
     </div>
 
-    <!-- ENTREGAS -->
+    <!-- ================= ENTREGAS ================= -->
     <div id="tab-entregas" class="seccion oculto">
       <div class="card panel">
         <h2>Registrar una entrega</h2>
         <form id="formEnt">
           <div class="fila">
             <div><label>Fecha</label><input type="date" id="entFecha" required></div>
-            <div><label>Lugar</label><input type="text" id="entLugar" required placeholder="Ej: Vereda El Progreso"></div>
+            <div><label>Lugar</label><input type="text" id="entLugar" required maxlength="120" placeholder="Ej: Vereda El Progreso"></div>
           </div>
           <label>Descripción de la entrega</label>
-          <textarea id="entDesc" required placeholder="Qué se entregó, a cuántas familias, en qué condiciones…"></textarea>
+          <textarea id="entDesc" required maxlength="1000" placeholder="Qué se entregó, a cuántas familias, en qué condiciones…"></textarea>
           <label>Fotos de la entrega (hasta 4)</label>
           <input type="file" id="entFotos" accept="image/*" multiple>
           <div class="foto-preview" id="entPreview"></div>
           <div class="ayuda">Las fotos se comprimen automáticamente. Máximo 4 por entrega; si tienes más, crea otra entrega.</div>
-          <button class="btn btn-azul" type="submit" style="margin-top:18px">Guardar entrega</button>
+          <button class="btn btn-azul" type="submit" id="btnEnt" style="margin-top:18px">Guardar entrega</button>
           <span id="entMsg"></span>
         </form>
       </div>
@@ -271,21 +329,61 @@
       </div>
     </div>
 
-    <!-- CONFIG -->
+    <!-- ================= CONTABILIDAD ================= -->
+    <div id="tab-contabilidad" class="seccion oculto">
+      <div class="card panel">
+        <h2>Libro de cuentas</h2>
+        <p class="sub">Calculado automáticamente a partir de todo lo verificado. Estas cifras son las que ve el público.</p>
+        <div id="libro"></div>
+      </div>
+
+      <div class="card panel">
+        <h2>Revisión automática</h2>
+        <p class="sub">Comprobaciones que el sistema hace solo, cada vez que cambia algo.</p>
+        <div id="alertas"></div>
+      </div>
+
+      <div class="card panel">
+        <h2>🤖 Auditoría con IA</h2>
+        <p class="sub">La IA revisa el libro completo (sin fotos ni datos bancarios) y te dice qué está bien, qué falta y qué corregir.
+          Los números los calcula el sistema, no la IA: la IA solo los interpreta.</p>
+        <button class="btn btn-azul" id="btnAuditar">Auditar mis cuentas con IA</button>
+        <div class="ia-status" id="audIA"></div>
+        <div id="informeIA"></div>
+      </div>
+
+      <div class="card panel">
+        <h2>Copia de seguridad</h2>
+        <p class="sub">Descarga toda la contabilidad en Excel/CSV para guardarla o revisarla aparte.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-borde" id="btnCsvDon">⬇ Donaciones (CSV)</button>
+          <button class="btn btn-borde" id="btnCsvGas">⬇ Gastos (CSV)</button>
+          <button class="btn btn-borde" id="btnCsvEnt">⬇ Entregas (CSV)</button>
+        </div>
+      </div>
+
+      <div class="card panel">
+        <h2>Historial de movimientos</h2>
+        <p class="sub">Todo lo que se ha hecho en este panel queda registrado y no se puede borrar.</p>
+        <div id="historial"></div>
+      </div>
+    </div>
+
+    <!-- ================= CONFIG ================= -->
     <div id="tab-config" class="seccion oculto">
       <div class="card panel">
         <h2>Datos para donar y contacto</h2>
-        <p class="sub">Esto es lo que ven los donantes en la sección “Cómo donar”. Escribe los datos reales de tus cuentas.</p>
+        <p class="sub">Esto es lo que ven los donantes en la sección “Cómo donar”.</p>
         <form id="formCfg">
           <label>Contacto público (WhatsApp, correo…)</label>
-          <input type="text" id="cfgContacto" placeholder="WhatsApp +57 300 000 0000 · correo@ejemplo.com">
+          <input type="text" id="cfgContacto" maxlength="160" placeholder="WhatsApp +57 300 000 0000 · correo@ejemplo.com">
           <label>Necesidades actuales (una por línea)</label>
           <textarea id="cfgNecesidades" rows="5" placeholder="Ropa en excelente estado&#10;Linternas&#10;Carpas"></textarea>
           <label style="margin-top:20px">Cuentas / medios para donar</label>
           <div id="cuentasEditor"></div>
           <button type="button" class="btn btn-borde" id="btnAddCuenta" style="margin-top:12px">+ Agregar otro medio de donación</button>
           <br>
-          <button class="btn btn-azul" type="submit" style="margin-top:20px">Guardar cambios</button>
+          <button class="btn btn-azul" type="submit" id="btnCfg" style="margin-top:20px">Guardar cambios</button>
           <span id="cfgMsg"></span>
         </form>
       </div>
@@ -294,463 +392,1150 @@
 
 </main>
 
-<!-- modal -->
+<!-- modal confirmación -->
 <div id="modal">
   <div class="caja">
     <p id="modalTexto"></p>
     <div class="acciones">
       <button class="btn btn-borde" id="modalNo">Cancelar</button>
-      <button class="btn btn-azul" id="modalSi" style="background:var(--rojo)">Sí, eliminar</button>
+      <button class="btn btn-azul" id="modalSi">Confirmar</button>
     </div>
   </div>
 </div>
 
+<!-- modal editor -->
+<div id="editor">
+  <div class="caja">
+    <h2 id="editorTitulo">Editar</h2>
+    <div id="editorCuerpo"></div>
+    <div class="acciones" style="display:flex;gap:10px;justify-content:flex-end;margin-top:20px">
+      <button class="btn btn-borde" id="editorNo">Cancelar</button>
+      <button class="btn btn-azul" id="editorSi">Guardar cambios</button>
+    </div>
+    <div id="editorError" class="error oculto"></div>
+  </div>
+</div>
+
 <!-- lightbox -->
-<div id="lightbox" onclick="this.classList.remove('abierto')"><img id="lightboxImg" alt=""></div>
+<div id="lightbox"><img id="lightboxImg" alt="Comprobante"></div>
 
 <script src="firebase-config.js"></script>
+<script src="contabilidad.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
+'use strict';
+/* ================================================================
+   PANEL DE ADMINISTRACIÓN
+   Todos los números salen de contabilidad.js (window.Contabilidad).
+   ================================================================ */
 const $ = id => document.getElementById(id);
-const LOCALES = {CRC:'es-CR', USD:'en-US', COP:'es-CO'};
-const fmt = (n,c)=>{try{return new Intl.NumberFormat(LOCALES[c]||'es-CO',{style:'currency',currency:c,maximumFractionDigits:0}).format(n)}catch(e){return c+' '+n}};
-const fechaBonita = iso=>{if(!iso)return'';const[y,m,d]=iso.split('-').map(Number);const M=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];return`${d} ${M[(m||1)-1]} ${y}`};
-const esc = s=>{const d=document.createElement('div');d.textContent=s==null?'':String(s);return d.innerHTML};
-const hoy = ()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 
-/* ---------- arranque ---------- */
-const configurado = window.FIREBASE_CONFIG && !String(window.FIREBASE_CONFIG.apiKey||'').includes('PEGA');
-let db=null, auth=null;
-
-if(!configurado){
+// Sin contabilidad.js no se puede calcular nada: se avisa claramente
+// (por ejemplo, si al publicar el sitio se olvidó subir ese archivo).
+const C = window.Contabilidad;
+if(!C){
   $('vistaSetup').classList.remove('oculto');
-}else if(typeof firebase==='undefined'){
-  $('vistaSetup').classList.remove('oculto');
-  $('vistaSetup').querySelector('.sub').textContent='Sin conexión a internet: no se pudieron cargar los componentes de Firebase. Revisa tu conexión y recarga la página.';
-}else{
-  firebase.initializeApp(window.FIREBASE_CONFIG);
-  db = firebase.firestore();
-  auth = firebase.auth();
-  auth.onAuthStateChanged(user=>{
-    if(user){
-      $('vistaLogin').classList.add('oculto');
-      $('vistaApp').classList.remove('oculto');
-      $('btnSalir').classList.remove('oculto');
-      cargarTodo();
-    }else{
-      $('vistaApp').classList.add('oculto');
-      $('btnSalir').classList.add('oculto');
-      $('vistaLogin').classList.remove('oculto');
-    }
-  });
+  $('setupTexto').textContent = 'Falta el archivo contabilidad.js. Súbelo junto a admin.html y recarga la página.';
+  throw new Error('Falta contabilidad.js');
 }
 
-$('formLogin').addEventListener('submit', async e=>{
+const fmt = C.fmt, fechaBonita = C.fechaBonita, esc = C.esc, hoy = C.hoyISO;
+const imagenSegura = C.imagenSegura;
+const stamp = () => firebase.firestore.FieldValue.serverTimestamp();
+
+const MAX_DOC_CHARS = 950000;      // el límite real de Firestore es ~1 MB por documento
+
+// Mide cuánto ocupará el documento, ignorando las marcas de tiempo del SDK
+// (son objetos internos de Firebase que no conviene serializar).
+function pesoDoc(doc){
+  try{
+    return JSON.stringify(doc, function(k, v){
+      return (k === 'creado' || k === 'verificadoEn' || k === 'actualizado') ? undefined : v;
+    }).length;
+  }catch(e){ return 0; }
+}
+const CATEGORIAS = ['Alimentos','Ropa','Linternas y carpas','Elementos de aseo','Toallas y cobijas','Transporte','Entrega en efectivo','Otros'];
+
+let db = null, auth = null, usuario = null;
+let cache = { don: [], gas: [], ent: [], rep: [] };
+let libro = null;
+
+/* ---------------- arranque ---------------- */
+const configurado = window.FIREBASE_CONFIG && !String(window.FIREBASE_CONFIG.apiKey || '').includes('PEGA');
+
+function mostrarSetup(texto){
+  $('vistaSetup').classList.remove('oculto');
+  if(texto) $('setupTexto').textContent = texto;
+}
+
+if(!configurado){
+  mostrarSetup();
+}else if(typeof firebase === 'undefined'){
+  mostrarSetup('Sin conexión a internet: no se pudieron cargar los componentes de Firebase. Revisa tu conexión y recarga la página.');
+}else{
+  try{
+    firebase.initializeApp(window.FIREBASE_CONFIG);
+    db = firebase.firestore();
+    auth = firebase.auth();
+    auth.onAuthStateChanged(user => {
+      usuario = user;
+      if(user){
+        $('vistaLogin').classList.add('oculto');
+        $('vistaApp').classList.remove('oculto');
+        $('btnSalir').classList.remove('oculto');
+        $('quien').textContent = user.email || '';
+        cargarTodo();
+      }else{
+        $('vistaApp').classList.add('oculto');
+        $('btnSalir').classList.add('oculto');
+        $('quien').textContent = '';
+        $('vistaLogin').classList.remove('oculto');
+      }
+    });
+  }catch(err){
+    mostrarSetup('No se pudo iniciar Firebase: ' + err.message);
+  }
+}
+
+/* ---------------- conexión ---------------- */
+function pintarRed(){ $('barraRed').style.display = navigator.onLine ? 'none' : 'block'; }
+window.addEventListener('online', pintarRed);
+window.addEventListener('offline', pintarRed);
+pintarRed();
+function exigirRed(){
+  if(!navigator.onLine) throw new Error('Sin conexión a internet. Espera a tener señal e intenta de nuevo.');
+}
+
+/* ---------------- login ---------------- */
+$('formLogin').addEventListener('submit', async e => {
   e.preventDefault();
-  $('btnLogin').disabled=true; $('loginError').classList.add('oculto');
+  $('btnLogin').disabled = true; $('loginError').classList.add('oculto');
   try{
     await auth.signInWithEmailAndPassword($('loginEmail').value.trim(), $('loginPass').value);
   }catch(err){
-    const msgs={'auth/invalid-credential':'Correo o contraseña incorrectos.','auth/user-not-found':'Ese usuario no existe.','auth/wrong-password':'Contraseña incorrecta.','auth/too-many-requests':'Demasiados intentos. Espera unos minutos.'};
-    $('loginError').textContent = msgs[err.code] || 'No se pudo iniciar sesión: '+err.message;
+    const msgs = {
+      'auth/invalid-credential':'Correo o contraseña incorrectos.',
+      'auth/invalid-email':'Ese correo no tiene un formato válido.',
+      'auth/user-not-found':'Ese usuario no existe. Créalo en la consola de Firebase → Authentication.',
+      'auth/wrong-password':'Contraseña incorrecta.',
+      'auth/too-many-requests':'Demasiados intentos fallidos. Espera unos minutos.',
+      'auth/network-request-failed':'Sin conexión con Firebase. Revisa tu internet.'
+    };
+    $('loginError').textContent = msgs[err.code] || ('No se pudo iniciar sesión: ' + err.message);
     $('loginError').classList.remove('oculto');
   }
-  $('btnLogin').disabled=false;
+  $('btnLogin').disabled = false;
 });
-$('btnSalir').addEventListener('click', ()=>auth.signOut());
+$('btnSalir').addEventListener('click', () => auth.signOut());
 
-/* ---------- tabs ---------- */
-document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
-  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('activa'));
+/* ---------------- pestañas ---------------- */
+document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
+  document.querySelectorAll('.tab').forEach(x => x.classList.remove('activa'));
   t.classList.add('activa');
-  document.querySelectorAll('.seccion').forEach(s=>s.classList.add('oculto'));
-  $('tab-'+t.dataset.tab).classList.remove('oculto');
+  document.querySelectorAll('.seccion').forEach(s => s.classList.add('oculto'));
+  $('tab-' + t.dataset.tab).classList.remove('oculto');
+  if(t.dataset.tab === 'contabilidad') cargarHistorial();
 }));
 
-/* ---------- compresión de fotos ---------- */
+/* ---------------- diálogos ---------------- */
+function confirmar(texto, textoBoton){
+  return new Promise(res => {
+    $('modalTexto').textContent = texto;
+    $('modalSi').textContent = textoBoton || 'Confirmar';
+    $('modal').classList.add('abierto');
+    const fin = v => { $('modal').classList.remove('abierto'); $('modalSi').onclick = $('modalNo').onclick = null; res(v); };
+    $('modalSi').onclick = () => fin(true);
+    $('modalNo').onclick = () => fin(false);
+  });
+}
+function verFoto(src){
+  const s = imagenSegura(src);
+  if(!s) return;
+  $('lightboxImg').src = s;
+  $('lightbox').classList.add('abierto');
+}
+$('lightbox').addEventListener('click', () => $('lightbox').classList.remove('abierto'));
+document.addEventListener('keydown', e => { if(e.key === 'Escape') $('lightbox').classList.remove('abierto'); });
+
+function aviso(spanId, texto, esError){
+  const s = $(spanId);
+  s.innerHTML = '<span style="margin-left:10px;font-size:.85rem;font-weight:700;color:' +
+    (esError ? 'var(--rojo)' : 'var(--verde)') + '">' + esc(texto) + '</span>';
+  clearTimeout(s._t);
+  s._t = setTimeout(() => { s.innerHTML = ''; }, 6000);
+}
+function errorBonito(err){
+  const m = String((err && err.message) || err || '');
+  if(/permission|insufficient/i.test(m)) return 'Firebase rechazó la operación. Revisa que estés con el correo de administrador y que las reglas estén publicadas.';
+  if(/quota|exceeded/i.test(m)) return 'Se superó el límite del documento (probablemente la foto es muy grande).';
+  if(/offline|network/i.test(m)) return 'Sin conexión con la base de datos. Revisa tu internet.';
+  return m || 'Error desconocido';
+}
+
+/* ---------------- auditoría ---------------- */
+async function auditar(accion, coleccion, docId, detalle){
+  try{
+    await db.collection('auditoria').add({
+      accion: String(accion).slice(0, 60),
+      coleccion: coleccion ? String(coleccion).slice(0, 40) : null,
+      docId: docId ? String(docId).slice(0, 60) : null,
+      detalle: detalle ? String(detalle).slice(0, 500) : null,
+      usuario: usuario && usuario.email ? String(usuario.email).slice(0, 120) : null,
+      creado: stamp()
+    });
+  }catch(e){ console.warn('No se pudo registrar en auditoría:', e); }
+}
+
+/* ---------------- compresión de fotos ---------------- */
 function comprimirFoto(file, maxLado, maxChars){
-  return new Promise((res,rej)=>{
+  return new Promise((res, rej) => {
+    if(!file || !/^image\//.test(file.type)) return rej(new Error('El archivo no es una imagen'));
+    if(file.size > 25 * 1024 * 1024) return rej(new Error('La imagen pesa más de 25 MB'));
     const fr = new FileReader();
-    fr.onerror = ()=>rej(new Error('No se pudo leer la imagen'));
-    fr.onload = ()=>{
+    fr.onerror = () => rej(new Error('No se pudo leer la imagen'));
+    fr.onload = () => {
       const img = new Image();
-      img.onerror = ()=>rej(new Error('Archivo de imagen no válido'));
-      img.onload = ()=>{
-        let w=img.width, h=img.height;
-        const escala = Math.min(1, maxLado/Math.max(w,h));
-        w=Math.round(w*escala); h=Math.round(h*escala);
-        const cv=document.createElement('canvas'); cv.width=w; cv.height=h;
-        cv.getContext('2d').drawImage(img,0,0,w,h);
-        let q=0.75, out=cv.toDataURL('image/jpeg',q);
-        while(out.length>maxChars && q>0.35){ q-=0.1; out=cv.toDataURL('image/jpeg',q); }
-        if(out.length>maxChars){ // último recurso: reducir tamaño
-          cv.width=Math.round(w*0.7); cv.height=Math.round(h*0.7);
-          cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
-          out=cv.toDataURL('image/jpeg',0.5);
-        }
-        res(out);
+      img.onerror = () => rej(new Error('Archivo de imagen no válido'));
+      img.onload = () => {
+        try{
+          let w = img.width, h = img.height;
+          if(!w || !h) return rej(new Error('La imagen está vacía'));
+          const escala = Math.min(1, maxLado / Math.max(w, h));
+          w = Math.max(1, Math.round(w * escala)); h = Math.max(1, Math.round(h * escala));
+          const cv = document.createElement('canvas');
+          let out = '';
+          for(let intento = 0; intento < 4; intento++){
+            const f = Math.pow(0.75, intento);
+            cv.width = Math.max(1, Math.round(w * f));
+            cv.height = Math.max(1, Math.round(h * f));
+            const ctx = cv.getContext('2d');
+            ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
+            ctx.drawImage(img, 0, 0, cv.width, cv.height);
+            let q = 0.75;
+            out = cv.toDataURL('image/jpeg', q);
+            while(out.length > maxChars && q > 0.35){ q -= 0.1; out = cv.toDataURL('image/jpeg', q); }
+            if(out.length <= maxChars) break;
+          }
+          if(out.length > maxChars) return rej(new Error('La imagen sigue siendo muy grande; tómala con menos resolución'));
+          if(!imagenSegura(out)) return rej(new Error('No se pudo convertir la imagen'));
+          res(out);
+        }catch(e){ rej(new Error('No se pudo procesar la imagen')); }
       };
       img.src = fr.result;
     };
     fr.readAsDataURL(file);
   });
 }
+
 function previsualizar(input, contId, maxLado, maxChars, multiple, destino, alTerminar){
-  input.addEventListener('change', async ()=>{
-    const cont=$(contId); cont.innerHTML='';
-    destino.length=0;
-    const files=[...input.files].slice(0, multiple?4:1);
+  input.addEventListener('change', async () => {
+    const cont = $(contId); cont.innerHTML = ''; destino.length = 0;
+    const files = [...input.files].slice(0, multiple ? 4 : 1);
     for(const f of files){
       try{
-        const durl=await comprimirFoto(f, maxLado, maxChars);
+        const durl = await comprimirFoto(f, maxLado, maxChars);
         destino.push(durl);
-        const im=document.createElement('img'); im.src=durl; cont.appendChild(im);
-      }catch(e){ alert('Una imagen no se pudo procesar: '+e.message); }
+        const im = document.createElement('img'); im.src = durl; cont.appendChild(im);
+      }catch(e){
+        const p = document.createElement('div');
+        p.className = 'ayuda'; p.style.color = 'var(--rojo)';
+        p.textContent = 'No se pudo usar una imagen: ' + e.message;
+        cont.appendChild(p);
+      }
     }
     if(alTerminar && destino.length) alTerminar(destino[0]);
   });
 }
-const donFotoData=[], gasFotoData=[], entFotosData=[];
-previsualizar($('donFoto'),'donPreview',1280,480000,false,donFotoData, d=>analizarConIA('donacion', d));
-previsualizar($('gasFoto'),'gasPreview',1280,480000,false,gasFotoData, d=>analizarConIA('gasto', d));
-previsualizar($('entFotos'),'entPreview',1000,220000,true,entFotosData);
+const donFotoData = [], gasFotoData = [], entFotosData = [];
+previsualizar($('donFoto'), 'donPreview', 1280, 460000, false, donFotoData, d => analizarConIA('donacion', d));
+previsualizar($('gasFoto'), 'gasPreview', 1280, 460000, false, gasFotoData, d => analizarConIA('gasto', d));
+previsualizar($('entFotos'), 'entPreview', 1000, 190000, true, entFotosData);
 
-/* ---------- análisis del comprobante con IA (Claude vía Netlify) ---------- */
-function ponerSiVacioONuevo(id, valor){
-  if(valor===null || valor===undefined || valor==='') return;
+/* ---------------- llamadas a la IA ---------------- */
+async function pedirToken(){
+  if(!auth.currentUser) throw new Error('Tu sesión se cerró. Vuelve a entrar.');
+  return auth.currentUser.getIdToken();
+}
+async function llamarAPI(ruta, cuerpo){
+  exigirRed();
+  if(location.protocol === 'file:'){
+    throw new Error('La IA solo funciona con el sitio publicado en Netlify (no al abrir el archivo directamente desde el disco).');
+  }
+  const idToken = await pedirToken();
+  const resp = await fetch(ruta, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(Object.assign({ idToken }, cuerpo))
+  });
+  let data = null;
+  try{ data = await resp.json(); }catch(e){ /* respuesta no-JSON */ }
+  if(!resp.ok || !data || !data.ok) throw new Error((data && data.error) || ('Error ' + resp.status));
+  return data;
+}
+
+function ponerValor(id, valor){
+  if(valor === null || valor === undefined || valor === '') return;
   $(id).value = valor;
 }
+
 async function analizarConIA(contexto, imagen){
-  const caja = $(contexto==='donacion' ? 'donIA' : 'gasIA');
-  if(location.protocol==='file:'){
-    caja.className='ia-status error';
-    caja.textContent='🤖 El análisis con IA funciona cuando el sitio está publicado en Netlify (no al abrir el archivo directamente). Llena los campos a mano por ahora.';
-    return;
-  }
-  caja.className='ia-status analizando';
-  caja.textContent='🤖 La IA está leyendo el comprobante…';
+  const caja = $(contexto === 'donacion' ? 'donIA' : 'gasIA');
+  caja.className = 'ia-status analizando';
+  caja.textContent = '🤖 La IA está leyendo el comprobante…';
   try{
-    const idToken = await auth.currentUser.getIdToken();
-    const resp = await fetch('/api/analizar-comprobante', {
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({ imagen, contexto, idToken })
-    });
-    const data = await resp.json();
-    if(!resp.ok || !data.ok) throw new Error(data.error || ('Error '+resp.status));
+    const data = await llamarAPI('/api/analizar-comprobante', { imagen, contexto });
     const r = data.resultado || {};
 
-    if(contexto==='donacion'){
-      ponerSiVacioONuevo('donFecha', r.fecha);
-      ponerSiVacioONuevo('donMonto', r.monto);
-      if(r.moneda && ['CRC','USD','COP'].includes(r.moneda)) $('donMoneda').value = r.moneda;
-      if(r.donante && !/^(anónimo|anonimo|null)$/i.test(String(r.donante))) ponerSiVacioONuevo('donDonante', r.donante);
+    if(contexto === 'donacion'){
+      ponerValor('donFecha', r.fecha);
+      ponerValor('donMonto', r.monto);
+      if(r.moneda && C.MONEDAS_VALIDAS.includes(r.moneda)) $('donMoneda').value = r.moneda;
+      if(r.donante && !/^(anónimo|anonimo|null)$/i.test(r.donante)) ponerValor('donDonante', r.donante);
     }else{
-      ponerSiVacioONuevo('gasFecha', r.fecha);
-      ponerSiVacioONuevo('gasMonto', r.monto);
-      ponerSiVacioONuevo('gasDesc', r.descripcion);
-      if(r.categoria){
-        const op=[...$('gasCategoria').options].find(o=>o.value.toLowerCase()===String(r.categoria).toLowerCase());
-        if(op) $('gasCategoria').value=op.value;
-      }
-      if(r.tipo==='donacion'){
-        caja.className='ia-status error';
-        caja.textContent='🤖 Ojo: este comprobante parece una DONACIÓN recibida, no un gasto. Revisa si va en la otra pestaña.';
-        return;
-      }
+      ponerValor('gasFecha', r.fecha);
+      ponerValor('gasMonto', r.monto);
+      ponerValor('gasDesc', r.descripcion);
+      if(r.categoria && CATEGORIAS.includes(r.categoria)) $('gasCategoria').value = r.categoria;
     }
-    if(contexto==='donacion' && r.tipo==='gasto'){
-      caja.className='ia-status error';
-      caja.textContent='🤖 Ojo: este comprobante parece un GASTO (factura de compra), no una donación. Revisa si va en la otra pestaña.';
+
+    const esperado = contexto === 'donacion' ? 'donacion' : 'gasto';
+    if(r.tipo && r.tipo !== 'otro' && r.tipo !== esperado){
+      caja.className = 'ia-status error';
+      caja.textContent = esperado === 'gasto'
+        ? '🤖 Ojo: esto parece una DONACIÓN recibida, no un gasto. Los campos se rellenaron igual, pero revisa si va en la otra pestaña.'
+        : '🤖 Ojo: esto parece un GASTO (factura de compra), no una donación. Los campos se rellenaron igual, pero revisa si va en la otra pestaña.';
       return;
     }
-
-    const conf = r.confianza!=null ? Math.round(r.confianza*100)+'% de confianza. ' : '';
-    caja.className='ia-status listo';
-    caja.textContent='✓ Campos rellenados por la IA ('+conf+(r.descripcion?('“'+r.descripcion+'”. '):'')+(r.notas?(' '+r.notas):'')+') — revisa y pulsa Guardar.';
+    if(r.legible === false){
+      caja.className = 'ia-status error';
+      caja.textContent = '🤖 La imagen se lee mal' + (r.notas ? (': ' + r.notas) : '') + '. Revisa los campos con cuidado antes de guardar.';
+      return;
+    }
+    const conf = r.confianza != null ? (Math.round(r.confianza * 100) + '% de confianza. ') : '';
+    caja.className = 'ia-status listo';
+    caja.textContent = '✓ Campos rellenados por la IA. ' + conf +
+      (r.descripcion ? ('“' + r.descripcion + '”. ') : '') + (r.notas ? (r.notas + ' ') : '') + '— revisa y pulsa Guardar.';
   }catch(err){
-    caja.className='ia-status error';
-    caja.textContent='🤖 No se pudo analizar: '+err.message+' — llena los campos a mano.';
+    caja.className = 'ia-status error';
+    caja.textContent = '🤖 No se pudo analizar: ' + errorBonito(err) + ' — llena los campos a mano.';
   }
 }
 
-/* ---------- confirmación ---------- */
-function confirmar(texto){
-  return new Promise(res=>{
-    $('modalTexto').textContent=texto;
-    $('modal').classList.add('abierto');
-    const fin=v=>{$('modal').classList.remove('abierto');$('modalSi').onclick=$('modalNo').onclick=null;res(v)};
-    $('modalSi').onclick=()=>fin(true);
-    $('modalNo').onclick=()=>fin(false);
-  });
-}
-function verFoto(src){ $('lightboxImg').src=src; $('lightbox').classList.add('abierto'); }
-
-function aviso(spanId, texto, esError){
-  const s=$(spanId);
-  s.innerHTML=`<span style="margin-left:10px;font-size:.85rem;font-weight:700;color:${esError?'var(--rojo)':'var(--verde)'}">${texto}</span>`;
-  setTimeout(()=>s.innerHTML='',4000);
-}
-
-/* ---------- datos ---------- */
-let cacheDon=[], cacheGas=[], cacheEnt=[];
-
+/* ================================================================
+   CARGA DE DATOS
+   ================================================================ */
 async function cargarTodo(){
-  $('donFecha').value=$('gasFecha').value=$('entFecha').value=hoy();
-  await Promise.all([cargarDon(),cargarGas(),cargarEnt(),cargarCfg(),cargarRep()]);
-  pintarMiniStats();
-}
-
-/* --- reportes de donantes --- */
-let cacheRep=[];
-async function cargarRep(){
-  const snap=await db.collection('reportes').orderBy('creado','desc').get();
-  cacheRep=snap.docs.map(d=>({id:d.id,...d.data()})).filter(r=>r.estado==='pendiente');
-  const badge=$('repBadge');
-  if(cacheRep.length){ badge.style.display='inline-block'; badge.textContent=cacheRep.length; }
-  else badge.style.display='none';
-  $('listaRep').innerHTML = cacheRep.length ? cacheRep.map(r=>`
-    <div class="cuenta-editor" id="rep-${r.id}">
-      <div style="display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap">
-        ${r.comprobante?`<img class="thumb" src="${r.comprobante}" style="width:84px;height:84px;object-fit:cover;border-radius:8px;border:1px solid var(--line);cursor:zoom-in" onclick="verFoto(this.src)" alt="">`:'<div style="width:84px;height:84px;border-radius:8px;border:1px dashed var(--line);display:flex;align-items:center;justify-content:center;font-size:.7rem;color:var(--ink-3);text-align:center">sin<br>comprobante</div>'}
-        <div style="flex:1;min-width:240px">
-          <div style="font-size:.8rem;color:var(--ink-3);margin-bottom:8px">Enviado el ${fechaBonita(r.fecha)} por “${esc(r.nombre||'Anónimo')}” · ${esc(r.moneda)} ${Number(r.monto).toLocaleString('es-CO')}</div>
-          <div class="fila">
-            <div><label>Fecha</label><input type="date" class="r-fecha" value="${esc(r.fecha||hoy())}"></div>
-            <div><label>Donante público</label><input type="text" class="r-donante" value="${esc(r.nombre||'Anónimo')}"></div>
-          </div>
-          <div class="fila">
-            <div><label>Monto</label><input type="number" step="any" class="r-monto" value="${Number(r.monto)||''}"></div>
-            <div><label>Moneda</label>
-              <select class="r-moneda">
-                <option value="COP" ${r.moneda==='COP'?'selected':''}>$ Pesos (COP)</option>
-                <option value="USD" ${r.moneda==='USD'||r.moneda==='OTRA'?'selected':''}>$ Dólares (USD)</option>
-                <option value="CRC" ${r.moneda==='CRC'?'selected':''}>₡ Colones (CRC)</option>
-              </select>
-            </div>
-          </div>
-          <label>Recibido en COP (opcional)</label>
-          <input type="number" step="any" class="r-equiv" placeholder="Lo que llegó en pesos, si ya se recibió">
-          <div class="ia-status" style="margin-top:10px" id="repIA-${r.id}"></div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
-            ${r.comprobante?`<button type="button" class="btn btn-borde" onclick="analizarReporte('${r.id}')">🤖 Analizar con IA</button>`:''}
-            <button type="button" class="btn btn-azul" onclick="aprobarReporte('${r.id}')">✓ Aprobar y publicar</button>
-            <button type="button" class="btn-rojo" style="padding:11px 16px" onclick="rechazarReporte('${r.id}')">Rechazar</button>
-          </div>
-        </div>
-      </div>
-    </div>`).join('') : '<p class="sub">No hay reportes pendientes. Cuando un donante envíe su comprobante desde la página, aparecerá aquí.</p>';
-}
-async function analizarReporte(id){
-  const r=cacheRep.find(x=>x.id===id); if(!r||!r.comprobante) return;
-  const caja=$('repIA-'+id);
-  caja.className='ia-status analizando'; caja.textContent='🤖 La IA está leyendo el comprobante…';
+  $('donFecha').value = $('gasFecha').value = $('entFecha').value = hoy();
   try{
-    const idToken=await auth.currentUser.getIdToken();
-    const resp=await fetch('/api/analizar-comprobante',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({imagen:r.comprobante, contexto:'donacion', idToken})});
-    const data=await resp.json();
-    if(!resp.ok||!data.ok) throw new Error(data.error||('Error '+resp.status));
-    const res=data.resultado||{}, el=$('rep-'+id);
-    if(res.fecha) el.querySelector('.r-fecha').value=res.fecha;
-    if(res.monto) el.querySelector('.r-monto').value=res.monto;
-    if(res.moneda&&['CRC','USD','COP'].includes(res.moneda)) el.querySelector('.r-moneda').value=res.moneda;
-    if(res.donante&&!/^(anónimo|anonimo|null)$/i.test(String(res.donante))&&(el.querySelector('.r-donante').value==='Anónimo'||!el.querySelector('.r-donante').value)) el.querySelector('.r-donante').value=res.donante;
-    const conf=res.confianza!=null?Math.round(res.confianza*100)+'% de confianza. ':'';
-    caja.className='ia-status listo';
-    caja.textContent='✓ Datos leídos por la IA ('+conf+(res.descripcion?('“'+res.descripcion+'”'):'')+(res.notas?(' — '+res.notas):'')+'). Revisa y aprueba.';
+    const [donSnap, gasSnap, entSnap, repSnap, cfgDoc] = await Promise.all([
+      db.collection('donaciones').orderBy('fecha','desc').get(),
+      db.collection('gastos').orderBy('fecha','desc').get(),
+      db.collection('entregas').orderBy('fecha','desc').get(),
+      db.collection('reportes').orderBy('fecha','desc').get(),
+      db.collection('config').doc('general').get()
+    ]);
+    cache.don = donSnap.docs.map(d => Object.assign({ id: d.id }, d.data()));
+    cache.gas = gasSnap.docs.map(d => Object.assign({ id: d.id }, d.data()));
+    cache.ent = entSnap.docs.map(d => Object.assign({ id: d.id }, d.data()));
+    cache.rep = repSnap.docs.map(d => Object.assign({ id: d.id }, d.data()));
+    pintarCfg(cfgDoc.exists ? cfgDoc.data() : {});
+    pintarTodo();
   }catch(err){
-    caja.className='ia-status error';
-    caja.textContent='🤖 No se pudo analizar: '+err.message;
+    alert('No se pudieron cargar los datos: ' + errorBonito(err));
   }
 }
-async function aprobarReporte(id){
-  const r=cacheRep.find(x=>x.id===id); if(!r) return;
-  const el=$('rep-'+id);
-  try{
-    await db.collection('donaciones').add({
-      fecha: el.querySelector('.r-fecha').value || hoy(),
-      donante: el.querySelector('.r-donante').value.trim() || 'Anónimo',
-      monto: Number(el.querySelector('.r-monto').value)||0,
-      moneda: el.querySelector('.r-moneda').value,
-      equivalenteCOP: el.querySelector('.r-equiv').value ? Number(el.querySelector('.r-equiv').value) : null,
-      comprobante: r.comprobante||null,
-      creado: firebase.firestore.FieldValue.serverTimestamp()
-    });
-    await db.collection('reportes').doc(id).update({estado:'aprobado'});
-    await Promise.all([cargarDon(),cargarRep()]); pintarMiniStats();
-  }catch(err){ alert('No se pudo aprobar: '+err.message); }
-}
-async function rechazarReporte(id){
-  if(!await confirmar('¿Rechazar este reporte? No se publicará como donación.')) return;
-  await db.collection('reportes').doc(id).update({estado:'rechazado'});
-  await cargarRep();
+
+async function recargar(cols){
+  const tareas = [];
+  if(cols.includes('don')) tareas.push(db.collection('donaciones').orderBy('fecha','desc').get().then(s => cache.don = s.docs.map(d => Object.assign({id:d.id}, d.data()))));
+  if(cols.includes('gas')) tareas.push(db.collection('gastos').orderBy('fecha','desc').get().then(s => cache.gas = s.docs.map(d => Object.assign({id:d.id}, d.data()))));
+  if(cols.includes('ent')) tareas.push(db.collection('entregas').orderBy('fecha','desc').get().then(s => cache.ent = s.docs.map(d => Object.assign({id:d.id}, d.data()))));
+  if(cols.includes('rep')) tareas.push(db.collection('reportes').orderBy('fecha','desc').get().then(s => cache.rep = s.docs.map(d => Object.assign({id:d.id}, d.data()))));
+  await Promise.all(tareas);
+  pintarTodo();
 }
 
-function pintarMiniStats(){
-  const porMoneda={}; let recibido=0;
-  cacheDon.forEach(d=>{
-    porMoneda[d.moneda]=(porMoneda[d.moneda]||0)+(Number(d.monto)||0);
-    const eq=d.moneda==='COP'?Number(d.monto):Number(d.equivalenteCOP);
-    if(eq) recibido+=eq;
+function pintarTodo(){
+  libro = C.calcular({ donaciones: cache.don, gastos: cache.gas, entregas: cache.ent, reportes: cache.rep });
+  pintarMinis();
+  pintarVerificacion();
+  pintarDonaciones();
+  pintarGastos();
+  pintarEntregas();
+  pintarContabilidad();
+}
+
+/* ================================================================
+   RESUMEN SUPERIOR
+   ================================================================ */
+function pintarMinis(){
+  const i = libro.ingresos;
+  let html = Object.keys(i.porMoneda).map(m =>
+    '<div class="card mini"><div class="l">Recaudado ' + esc(m) + '</div><div class="v">' + esc(fmt(i.porMoneda[m].monto, m)) + '</div></div>'
+  ).join('');
+  html += '<div class="card mini"><div class="l">Recibido en COP</div><div class="v">' + esc(fmt(i.recibidoCOP,'COP')) + '</div></div>';
+  html += '<div class="card mini"><div class="l">Gastado</div><div class="v">' + esc(fmt(libro.egresos.totalCOP,'COP')) + '</div></div>';
+  html += '<div class="card mini destacada' + (libro.saldo < 0 ? ' neg' : '') + '"><div class="l">Saldo</div><div class="v">' + esc(fmt(libro.saldo,'COP')) + '</div></div>';
+  const porVerificar = libro.enVerificacion.nDonaciones + libro.enVerificacion.nReportes;
+  html += '<div class="card mini"><div class="l">Por verificar</div><div class="v">' + porVerificar + '</div></div>';
+  $('miniStats').innerHTML = html;
+
+  const badge = $('badgeVerif');
+  if(porVerificar){ badge.style.display = 'inline-block'; badge.textContent = porVerificar; }
+  else badge.style.display = 'none';
+}
+
+/* ================================================================
+   BANDEJA DE VERIFICACIÓN
+   ================================================================ */
+// atributos = 'class="r-moneda"' o 'id="edMoneda"'
+function selectMoneda(atributos, valor){
+  const ops = [['COP','$ Pesos (COP)'],['USD','$ Dólares (USD)'],['EUR','€ Euros (EUR)'],['CRC','₡ Colones (CRC)']];
+  const sel = C.MONEDAS_VALIDAS.includes(valor) ? valor : 'COP';
+  return '<select ' + atributos + '>' + ops.map(([v,t]) =>
+    '<option value="' + v + '"' + (v === sel ? ' selected' : '') + '>' + t + '</option>').join('') + '</select>';
+}
+
+function pintarVerificacion(){
+  const reportes = libro.enVerificacion.reportes;
+  const pendientes = libro.donaciones.pendientes;
+  const cont = $('listaVerif');
+
+  if(!reportes.length && !pendientes.length){
+    cont.innerHTML = '<div class="ok">✓ No hay nada pendiente. Todo lo registrado está verificado y publicado.</div>';
+    return;
+  }
+
+  let html = '';
+
+  if(reportes.length){
+    html += '<h3 style="margin-top:6px">📨 Reportadas por donantes (' + reportes.length + ')</h3>' +
+            '<p class="ayuda">Las envió alguien desde la página pública. Comprueba en tu banco que el dinero llegó antes de verificar.</p>';
+    html += reportes.map(r => tarjetaReporte(r)).join('');
+  }
+
+  if(pendientes.length){
+    html += '<h3 style="margin-top:24px">📥 Registradas por ti (' + pendientes.length + ')</h3>' +
+            '<p class="ayuda">Las guardaste desde la pestaña Donaciones. Revisa que estén bien y verifícalas para publicarlas.</p>';
+    html += pendientes.map(d => tarjetaDonacionPendiente(d)).join('');
+  }
+
+  cont.innerHTML = html;
+}
+
+function tarjetaReporte(r){
+  const img = imagenSegura(r.comprobante);
+  const monedaTxt = C.MONEDAS_VALIDAS.includes(r.moneda) ? r.moneda : (r.moneda === 'OTRA' ? 'otra moneda' : '—');
+  return '<div class="tarjeta-verif" id="rep-' + esc(r.id) + '">' +
+    '<div class="cabeza">' +
+      (img
+        ? '<img class="comp" src="' + esc(img) + '" data-ver="' + esc(img) + '" alt="Comprobante enviado">'
+        : '<div class="nocomp">sin<br>comprobante</div>') +
+      '<div class="cuerpo">' +
+        '<div class="origen">Enviado el ' + esc(fechaBonita(r.fecha)) + ' por “' + esc(r.nombre || 'Anónimo') + '” · declaró ' +
+          esc(C.num(r.monto).toLocaleString('es-CO')) + ' ' + esc(monedaTxt) + '</div>' +
+        (r.mensaje ? '<div class="mensaje-donante">💬 ' + esc(r.mensaje) + '</div>' : '') +
+        '<div class="fila">' +
+          '<div><label>Fecha</label><input type="date" class="r-fecha" value="' + esc(C.esFechaISO(r.fecha) ? r.fecha : hoy()) + '"></div>' +
+          '<div><label>Donante público</label><input type="text" maxlength="80" class="r-donante" value="' + esc(r.nombre || 'Anónimo') + '"></div>' +
+        '</div>' +
+        '<div class="fila">' +
+          '<div><label>Monto</label><input type="number" step="any" min="0" class="r-monto" value="' + esc(C.num(r.monto) || '') + '"></div>' +
+          '<div><label>Moneda</label>' + selectMoneda('class="r-moneda"', r.moneda === 'OTRA' ? 'USD' : r.moneda) + '</div>' +
+        '</div>' +
+        '<label>Recibido en COP (opcional)</label>' +
+        '<input type="number" step="any" min="0" class="r-equiv" placeholder="Lo que llegó en pesos, si ya se recibió">' +
+        '<div class="ia-status" id="repIA-' + esc(r.id) + '"></div>' +
+        '<div class="acciones-verif">' +
+          (img ? '<button type="button" class="btn btn-borde" data-accion="ia-reporte" data-id="' + esc(r.id) + '">🤖 Leer con IA</button>' : '') +
+          '<button type="button" class="btn btn-verde" data-accion="verificar-reporte" data-id="' + esc(r.id) + '">✓ Verificar y publicar</button>' +
+          '<button type="button" class="btn btn-rojo" data-accion="rechazar-reporte" data-id="' + esc(r.id) + '">Rechazar</button>' +
+        '</div>' +
+      '</div>' +
+    '</div>' +
+  '</div>';
+}
+
+function tarjetaDonacionPendiente(d){
+  const img = imagenSegura(d.comprobante);
+  const cop = C.copDe(d);
+  return '<div class="tarjeta-verif">' +
+    '<div class="cabeza">' +
+      (img
+        ? '<img class="comp" src="' + esc(img) + '" data-ver="' + esc(img) + '" alt="Comprobante">'
+        : '<div class="nocomp">sin<br>comprobante</div>') +
+      '<div class="cuerpo">' +
+        '<div style="font-weight:700">' + esc(d.donante || 'Anónimo') + ' · ' + esc(fmt(d.monto, d.moneda)) + '</div>' +
+        '<div class="origen">' + esc(fechaBonita(d.fecha)) +
+          (cop !== null ? (' · equivale a ' + esc(fmt(cop, 'COP'))) : ' · <b>falta registrar cuánto llegó en pesos</b>') + '</div>' +
+        '<div class="acciones-verif">' +
+          '<button type="button" class="btn btn-verde" data-accion="verificar-donacion" data-id="' + esc(d.id) + '">✓ Verificar y publicar</button>' +
+          '<button type="button" class="btn btn-borde" data-accion="editar-donacion" data-id="' + esc(d.id) + '">Editar</button>' +
+          '<button type="button" class="btn btn-rojo" data-accion="borrar-donacion" data-id="' + esc(d.id) + '">Eliminar</button>' +
+        '</div>' +
+      '</div>' +
+    '</div>' +
+  '</div>';
+}
+
+/* ---------------- acciones de verificación ---------------- */
+async function iaReporte(id, boton){
+  const r = cache.rep.find(x => x.id === id);
+  if(!r) return;
+  const img = imagenSegura(r.comprobante);
+  if(!img) return;
+  const caja = $('repIA-' + id);
+  caja.className = 'ia-status analizando';
+  caja.textContent = '🤖 La IA está leyendo el comprobante…';
+  boton.disabled = true;
+  try{
+    const data = await llamarAPI('/api/analizar-comprobante', { imagen: img, contexto: 'donacion' });
+    const res = data.resultado || {}, el = $('rep-' + id);
+    if(!el) return;
+    if(res.fecha) el.querySelector('.r-fecha').value = res.fecha;
+    if(res.monto) el.querySelector('.r-monto').value = res.monto;
+    if(res.moneda && C.MONEDAS_VALIDAS.includes(res.moneda)) el.querySelector('.r-moneda').value = res.moneda;
+    const inpDon = el.querySelector('.r-donante');
+    if(res.donante && !/^(anónimo|anonimo|null)$/i.test(res.donante) && (!inpDon.value || inpDon.value === 'Anónimo')){
+      inpDon.value = res.donante;
+    }
+    const conf = res.confianza != null ? (Math.round(res.confianza * 100) + '% de confianza. ') : '';
+    caja.className = res.legible === false ? 'ia-status error' : 'ia-status listo';
+    caja.textContent = (res.legible === false ? '🤖 La imagen se lee mal. ' : '✓ Datos leídos por la IA. ') + conf +
+      (res.descripcion ? ('“' + res.descripcion + '”. ') : '') + (res.notas ? (res.notas + ' ') : '') + 'Revisa y verifica.';
+  }catch(err){
+    caja.className = 'ia-status error';
+    caja.textContent = '🤖 No se pudo analizar: ' + errorBonito(err);
+  }
+  boton.disabled = false;
+}
+
+// Busca donaciones idénticas ya registradas (excluyendo la que se está revisando).
+function avisoDuplicado(fecha, monto, moneda, excluirId){
+  const iguales = cache.don.filter(d =>
+    d.id !== excluirId &&
+    d.fecha === fecha && C.redondear(d.monto) === C.redondear(monto) && d.moneda === moneda &&
+    C.estadoDonacion(d) !== 'rechazada');
+  return iguales.length
+    ? '\n\n⚠️ ATENCIÓN: ya hay ' + iguales.length + ' donación(es) registrada(s) con esa misma fecha, monto y moneda. Puede ser un duplicado.'
+    : '';
+}
+
+async function verificarReporte(id, boton){
+  const r = cache.rep.find(x => x.id === id);
+  const el = $('rep-' + id);
+  if(!r || !el) return;
+
+  const fecha = el.querySelector('.r-fecha').value;
+  const donante = el.querySelector('.r-donante').value.trim().slice(0, 80) || 'Anónimo';
+  const monto = C.num(el.querySelector('.r-monto').value);
+  const moneda = el.querySelector('.r-moneda').value;
+  const equivTxt = el.querySelector('.r-equiv').value;
+  const equivalenteCOP = equivTxt === '' ? null : C.num(equivTxt);
+
+  if(!C.esFechaISO(fecha)) return alert('La fecha no es válida.');
+  if(!(monto > 0)) return alert('El monto debe ser mayor que cero.');
+
+  const ok = await confirmar(
+    '¿Confirmas que este dinero SÍ llegó?\n\n' + donante + ' · ' + fmt(monto, moneda) + ' · ' + fechaBonita(fecha) +
+    '\n\nSe publicará en la página pública y sumará a las cuentas.' + avisoDuplicado(fecha, monto, moneda, null),
+    '✓ Sí, verificar');
+  if(!ok) return;
+
+  boton.disabled = true;
+  try{
+    exigirRed();
+    await db.collection('donaciones').add({
+      fecha, donante, monto, moneda, equivalenteCOP,
+      comprobante: imagenSegura(r.comprobante),
+      estado: 'verificada',
+      origen: 'reporte',
+      reporteId: id,
+      creado: stamp(),
+      verificadoEn: stamp(),
+      actualizado: stamp()
+    });
+    await db.collection('reportes').doc(id).update({ estado: 'aprobado' });
+    await auditar('verificar-reporte', 'donaciones', id, donante + ' · ' + fmt(monto, moneda) + ' · ' + fecha);
+    await recargar(['don','rep']);
+  }catch(err){
+    alert('No se pudo verificar: ' + errorBonito(err));
+    boton.disabled = false;
+  }
+}
+
+async function rechazarReporte(id, boton){
+  if(!await confirmar('¿Rechazar este reporte? No se publicará como donación. Quedará guardado en el historial.', 'Rechazar')) return;
+  boton.disabled = true;
+  try{
+    exigirRed();
+    await db.collection('reportes').doc(id).update({ estado: 'rechazado' });
+    await auditar('rechazar-reporte', 'reportes', id, null);
+    await recargar(['rep']);
+  }catch(err){
+    alert('No se pudo rechazar: ' + errorBonito(err));
+    boton.disabled = false;
+  }
+}
+
+async function verificarDonacion(id, boton){
+  const d = cache.don.find(x => x.id === id);
+  if(!d) return;
+  const cop = C.copDe(d);
+  let texto = '¿Confirmas que este dinero SÍ llegó?\n\n' + (d.donante || 'Anónimo') + ' · ' + fmt(d.monto, d.moneda) + ' · ' + fechaBonita(d.fecha) +
+    '\n\nSe publicará en la página pública y sumará a las cuentas.';
+  if(cop === null) texto += '\n\nℹ️ Todavía no registraste cuánto llegó en pesos, así que aparecerá como “en proceso de cambio” y no sumará al saldo.';
+  texto += avisoDuplicado(d.fecha, d.monto, d.moneda, id);
+  if(!await confirmar(texto, '✓ Sí, verificar')) return;
+
+  boton.disabled = true;
+  try{
+    await guardarDonacion(id, d, { estado: 'verificada', verificadoEn: stamp() });
+    await auditar('verificar-donacion', 'donaciones', id, (d.donante || 'Anónimo') + ' · ' + fmt(d.monto, d.moneda));
+    await recargar(['don']);
+  }catch(err){
+    alert('No se pudo verificar: ' + errorBonito(err));
+    boton.disabled = false;
+  }
+}
+
+/* ================================================================
+   GUARDADO (escribe el documento COMPLETO para que las reglas de
+   seguridad siempre vean todos los campos obligatorios)
+   ================================================================ */
+function docDonacion(base, cambios){
+  const d = Object.assign({}, base, cambios || {});
+  const doc = {
+    fecha: d.fecha,
+    donante: String(d.donante || 'Anónimo').slice(0, 80),
+    monto: C.num(d.monto),
+    moneda: C.MONEDAS_VALIDAS.includes(d.moneda) ? d.moneda : 'COP',
+    equivalenteCOP: (d.equivalenteCOP === null || d.equivalenteCOP === undefined || d.equivalenteCOP === '') ? null : C.num(d.equivalenteCOP),
+    comprobante: imagenSegura(d.comprobante),
+    estado: C.ESTADOS.includes(d.estado) ? d.estado : 'pendiente',
+    origen: d.origen || 'admin',
+    reporteId: d.reporteId || null,
+    creado: d.creado || stamp(),
+    verificadoEn: d.verificadoEn || null,
+    actualizado: stamp()
+  };
+  if(!C.esFechaISO(doc.fecha)) throw new Error('La fecha no es válida (debe ser AAAA-MM-DD).');
+  if(!(doc.monto > 0)) throw new Error('El monto debe ser mayor que cero.');
+  return doc;
+}
+async function guardarDonacion(id, base, cambios){
+  exigirRed();
+  const doc = docDonacion(base, cambios);
+  if(pesoDoc(doc) > MAX_DOC_CHARS) throw new Error('El registro es demasiado grande (la foto pesa mucho).');
+  await db.collection('donaciones').doc(id).set(doc);
+}
+
+function docGasto(base, cambios){
+  const g = Object.assign({}, base, cambios || {});
+  const doc = {
+    fecha: g.fecha,
+    descripcion: String(g.descripcion || '').trim().slice(0, 200),
+    categoria: CATEGORIAS.includes(g.categoria) ? g.categoria : 'Otros',
+    monto: C.num(g.monto),
+    comprobante: imagenSegura(g.comprobante),
+    creado: g.creado || stamp(),
+    actualizado: stamp()
+  };
+  if(!C.esFechaISO(doc.fecha)) throw new Error('La fecha no es válida (debe ser AAAA-MM-DD).');
+  if(!doc.descripcion) throw new Error('Escribe una descripción del gasto.');
+  if(!(doc.monto > 0)) throw new Error('El monto debe ser mayor que cero.');
+  return doc;
+}
+
+/* ================================================================
+   DONACIONES
+   ================================================================ */
+function pintarDonaciones(){
+  const lista = cache.don;
+  if(!lista.length){ $('listaDon').innerHTML = '<p class="sub">Aún no hay donaciones.</p>'; return; }
+  $('listaDon').innerHTML = lista.map(d => {
+    const estado = C.estadoDonacion(d);
+    const img = imagenSegura(d.comprobante);
+    const cop = C.copDe(d);
+    const pill = '<span class="pill p-' + estado + '">' +
+      (estado === 'verificada' ? '✓ verificada' : estado === 'pendiente' ? '⏳ por verificar' : '✕ rechazada') + '</span>';
+    return '<div class="item">' +
+      (img ? '<img class="thumb" src="' + esc(img) + '" data-ver="' + esc(img) + '" alt="Comprobante">'
+           : '<div class="sinfoto">sin<br>foto</div>') +
+      '<div class="info">' +
+        '<div class="t">' + esc(d.donante || 'Anónimo') + ' ' + pill + '</div>' +
+        '<div class="d">' + esc(fechaBonita(d.fecha)) +
+          (cop !== null ? (' · recibido ' + esc(fmt(cop, 'COP'))) : ' · <b>falta registrar el cambio a COP</b>') + '</div>' +
+      '</div>' +
+      '<div class="monto">' + esc(fmt(d.monto, d.moneda)) + '</div>' +
+      '<div class="acciones">' +
+        (estado === 'pendiente' ? '<button class="btn-mini btn-ok" data-accion="verificar-donacion" data-id="' + esc(d.id) + '">✓ Verificar</button>' : '') +
+        '<button class="btn-mini" data-accion="editar-donacion" data-id="' + esc(d.id) + '">Editar</button>' +
+        '<button class="btn-mini btn-rojo" data-accion="borrar-donacion" data-id="' + esc(d.id) + '">Eliminar</button>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+}
+
+$('formDon').addEventListener('submit', async e => {
+  e.preventDefault();
+  const btn = $('btnDon');
+  btn.disabled = true;
+  try{
+    exigirRed();
+    const doc = docDonacion({
+      fecha: $('donFecha').value,
+      donante: $('donDonante').value.trim() || 'Anónimo',
+      monto: $('donMonto').value,
+      moneda: $('donMoneda').value,
+      equivalenteCOP: $('donEquiv').value,
+      comprobante: donFotoData[0] || null,
+      estado: 'pendiente',
+      origen: 'admin'
+    });
+    if(pesoDoc(doc) > MAX_DOC_CHARS) throw new Error('El registro es demasiado grande (la foto pesa mucho).');
+    const ref = await db.collection('donaciones').add(doc);
+    await auditar('crear-donacion', 'donaciones', ref.id, doc.donante + ' · ' + fmt(doc.monto, doc.moneda) + ' · ' + doc.fecha);
+    e.target.reset();
+    $('donPreview').innerHTML = ''; donFotoData.length = 0; $('donFecha').value = hoy();
+    $('donIA').className = 'ia-status'; $('donIA').textContent = '';
+    aviso('donMsg', '✓ Guardada. Ahora verifícala en “Por verificar”.');
+    await recargar(['don']);
+  }catch(err){ aviso('donMsg', 'Error: ' + errorBonito(err), true); }
+  btn.disabled = false;
+});
+
+/* ================================================================
+   GASTOS
+   ================================================================ */
+function pintarGastos(){
+  if(!cache.gas.length){ $('listaGas').innerHTML = '<p class="sub">Aún no hay gastos.</p>'; return; }
+  $('listaGas').innerHTML = cache.gas.map(g => {
+    const img = imagenSegura(g.comprobante);
+    return '<div class="item">' +
+      (img ? '<img class="thumb" src="' + esc(img) + '" data-ver="' + esc(img) + '" alt="Comprobante">'
+           : '<div class="sinfoto">sin<br>factura</div>') +
+      '<div class="info">' +
+        '<div class="t">' + esc(g.descripcion) + '</div>' +
+        '<div class="d">' + esc(fechaBonita(g.fecha)) + ' · ' + esc(g.categoria || 'Otros') + '</div>' +
+      '</div>' +
+      '<div class="monto">' + esc(fmt(g.monto, 'COP')) + '</div>' +
+      '<div class="acciones">' +
+        '<button class="btn-mini" data-accion="editar-gasto" data-id="' + esc(g.id) + '">Editar</button>' +
+        '<button class="btn-mini btn-rojo" data-accion="borrar-gasto" data-id="' + esc(g.id) + '">Eliminar</button>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+}
+
+$('formGas').addEventListener('submit', async e => {
+  e.preventDefault();
+  const btn = $('btnGas');
+  btn.disabled = true;
+  try{
+    exigirRed();
+    const doc = docGasto({
+      fecha: $('gasFecha').value,
+      descripcion: $('gasDesc').value,
+      categoria: $('gasCategoria').value,
+      monto: $('gasMonto').value,
+      comprobante: gasFotoData[0] || null
+    });
+    if(pesoDoc(doc) > MAX_DOC_CHARS) throw new Error('El registro es demasiado grande (la foto pesa mucho).');
+    const ref = await db.collection('gastos').add(doc);
+    await auditar('crear-gasto', 'gastos', ref.id, doc.descripcion + ' · ' + fmt(doc.monto, 'COP'));
+    e.target.reset();
+    $('gasPreview').innerHTML = ''; gasFotoData.length = 0; $('gasFecha').value = hoy();
+    $('gasIA').className = 'ia-status'; $('gasIA').textContent = '';
+    aviso('gasMsg', '✓ Gasto guardado');
+    await recargar(['gas']);
+  }catch(err){ aviso('gasMsg', 'Error: ' + errorBonito(err), true); }
+  btn.disabled = false;
+});
+
+/* ================================================================
+   ENTREGAS
+   ================================================================ */
+function pintarEntregas(){
+  if(!cache.ent.length){ $('listaEnt').innerHTML = '<p class="sub">Aún no hay entregas.</p>'; return; }
+  $('listaEnt').innerHTML = cache.ent.map(en => {
+    const fotos = (Array.isArray(en.fotos) ? en.fotos : []).map(imagenSegura).filter(Boolean);
+    const d = String(en.descripcion || '');
+    return '<div class="item">' +
+      (fotos[0] ? '<img class="thumb" src="' + esc(fotos[0]) + '" data-ver="' + esc(fotos[0]) + '" alt="Foto de la entrega">'
+                : '<div class="sinfoto">sin<br>fotos</div>') +
+      '<div class="info">' +
+        '<div class="t">' + esc(en.lugar || 'Entrega') + '</div>' +
+        '<div class="d">' + esc(fechaBonita(en.fecha)) + ' · ' + esc(d.slice(0, 90)) + (d.length > 90 ? '…' : '') +
+          ' · ' + fotos.length + ' foto(s)</div>' +
+      '</div>' +
+      '<div class="acciones">' +
+        '<button class="btn-mini btn-rojo" data-accion="borrar-entrega" data-id="' + esc(en.id) + '">Eliminar</button>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+}
+
+$('formEnt').addEventListener('submit', async e => {
+  e.preventDefault();
+  const btn = $('btnEnt');
+  btn.disabled = true;
+  try{
+    exigirRed();
+    const fecha = $('entFecha').value;
+    if(!C.esFechaISO(fecha)) throw new Error('La fecha no es válida.');
+    const doc = {
+      fecha,
+      lugar: $('entLugar').value.trim().slice(0, 120),
+      descripcion: $('entDesc').value.trim().slice(0, 1000),
+      fotos: entFotosData.map(imagenSegura).filter(Boolean).slice(0, 4),
+      creado: stamp(),
+      actualizado: stamp()
+    };
+    if(!doc.lugar) throw new Error('Escribe el lugar de la entrega.');
+    if(!doc.descripcion) throw new Error('Escribe una descripción de la entrega.');
+    if(pesoDoc(doc) > MAX_DOC_CHARS) throw new Error('Las fotos pesan demasiado juntas. Sube menos fotos o crea otra entrega.');
+    const ref = await db.collection('entregas').add(doc);
+    await auditar('crear-entrega', 'entregas', ref.id, doc.lugar + ' · ' + doc.fotos.length + ' foto(s)');
+    e.target.reset();
+    $('entPreview').innerHTML = ''; entFotosData.length = 0; $('entFecha').value = hoy();
+    aviso('entMsg', '✓ Entrega guardada');
+    await recargar(['ent']);
+  }catch(err){ aviso('entMsg', 'Error: ' + errorBonito(err), true); }
+  btn.disabled = false;
+});
+
+/* ================================================================
+   EDITAR / ELIMINAR
+   ================================================================ */
+function abrirEditor(titulo, htmlCuerpo, alGuardar){
+  $('editorTitulo').textContent = titulo;
+  $('editorCuerpo').innerHTML = htmlCuerpo;
+  $('editorError').classList.add('oculto');
+  $('editor').classList.add('abierto');
+  const cerrar = () => { $('editor').classList.remove('abierto'); $('editorSi').onclick = $('editorNo').onclick = null; };
+  $('editorNo').onclick = cerrar;
+  $('editorSi').onclick = async () => {
+    $('editorSi').disabled = true;
+    try{
+      await alGuardar();
+      cerrar();
+    }catch(err){
+      $('editorError').textContent = errorBonito(err);
+      $('editorError').classList.remove('oculto');
+    }
+    $('editorSi').disabled = false;
+  };
+}
+
+function editarDonacion(id){
+  const d = cache.don.find(x => x.id === id);
+  if(!d) return;
+  const estado = C.estadoDonacion(d);
+  const cuerpo =
+    '<div class="fila">' +
+      '<div><label>Fecha</label><input type="date" id="edFecha" value="' + esc(C.esFechaISO(d.fecha) ? d.fecha : hoy()) + '"></div>' +
+      '<div><label>Donante</label><input type="text" maxlength="80" id="edDonante" value="' + esc(d.donante || 'Anónimo') + '"></div>' +
+    '</div>' +
+    '<div class="fila">' +
+      '<div><label>Monto</label><input type="number" step="any" min="0" id="edMonto" value="' + esc(C.num(d.monto)) + '"></div>' +
+      '<div><label>Moneda</label>' + selectMoneda('id="edMoneda"', d.moneda) + '</div>' +
+    '</div>' +
+    '<label>Recibido en COP (déjalo vacío si aún no se ha cambiado)</label>' +
+    '<input type="number" step="any" min="0" id="edEquiv" value="' + esc(d.equivalenteCOP == null ? '' : C.num(d.equivalenteCOP)) + '">' +
+    '<label>Estado</label>' +
+    '<select id="edEstado">' +
+      '<option value="pendiente"' + (estado === 'pendiente' ? ' selected' : '') + '>⏳ Por verificar (no se publica)</option>' +
+      '<option value="verificada"' + (estado === 'verificada' ? ' selected' : '') + '>✓ Verificada (se publica)</option>' +
+      '<option value="rechazada"' + (estado === 'rechazada' ? ' selected' : '') + '>✕ Rechazada (no se publica)</option>' +
+    '</select>' +
+    '<div class="ayuda">El comprobante no se puede cambiar desde aquí: si necesitas otro, elimina el registro y créalo de nuevo.</div>';
+
+  abrirEditor('Editar donación', cuerpo, async () => {
+    const nuevoEstado = $('edEstado').value;
+    await guardarDonacion(id, d, {
+      fecha: $('edFecha').value,
+      donante: $('edDonante').value.trim() || 'Anónimo',
+      monto: $('edMonto').value,
+      moneda: $('edMoneda').value,
+      equivalenteCOP: $('edEquiv').value,
+      estado: nuevoEstado,
+      verificadoEn: nuevoEstado === 'verificada' ? (d.verificadoEn || stamp()) : null
+    });
+    await auditar('editar-donacion', 'donaciones', id, $('edDonante').value + ' · ' + $('edMonto').value + ' ' + $('edMoneda').value + ' · ' + nuevoEstado);
+    await recargar(['don']);
   });
-  const gastado=cacheGas.reduce((s,g)=>s+(Number(g.monto)||0),0);
-  const chips=Object.entries(porMoneda).map(([m,v])=>`<div class="card mini"><div class="l">Recaudado ${m}</div><div class="v">${fmt(v,m)}</div></div>`).join('');
-  $('miniStats').innerHTML = chips +
-    `<div class="card mini"><div class="l">Recibido en COP</div><div class="v">${fmt(recibido,'COP')}</div></div>` +
-    `<div class="card mini"><div class="l">Gastado</div><div class="v">${fmt(gastado,'COP')}</div></div>` +
-    `<div class="card mini"><div class="l">Saldo</div><div class="v">${fmt(Math.max(0,recibido-gastado),'COP')}</div></div>`;
 }
 
-/* --- donaciones --- */
-async function cargarDon(){
-  const snap=await db.collection('donaciones').orderBy('fecha','desc').get();
-  cacheDon=snap.docs.map(d=>({id:d.id,...d.data()}));
-  $('listaDon').innerHTML = cacheDon.length? cacheDon.map(d=>`
-    <div class="item">
-      ${d.comprobante?`<img class="thumb" src="${d.comprobante}" onclick="verFoto(this.src)" alt="">`:''}
-      <div class="info">
-        <div class="t">${esc(d.donante||'Anónimo')}</div>
-        <div class="d">${fechaBonita(d.fecha)}${d.equivalenteCOP?' · recibido '+fmt(d.equivalenteCOP,'COP'):(d.moneda!=='COP'?' · <b>falta registrar el cambio a COP</b>':'')}</div>
-      </div>
-      <div class="monto">${fmt(d.monto,d.moneda)}</div>
-      <button class="btn-rojo" onclick="borrar('donaciones','${d.id}','esta donación')">Eliminar</button>
-    </div>`).join('') : '<p class="sub">Aún no hay donaciones.</p>';
-}
-$('formDon').addEventListener('submit', async e=>{
-  e.preventDefault();
-  try{
-    await db.collection('donaciones').add({
-      fecha:$('donFecha').value,
-      donante:$('donDonante').value.trim()||'Anónimo',
-      monto:Number($('donMonto').value),
-      moneda:$('donMoneda').value,
-      equivalenteCOP:$('donEquiv').value?Number($('donEquiv').value):null,
-      comprobante:donFotoData[0]||null,
-      creado:firebase.firestore.FieldValue.serverTimestamp()
+function editarGasto(id){
+  const g = cache.gas.find(x => x.id === id);
+  if(!g) return;
+  const cuerpo =
+    '<div class="fila">' +
+      '<div><label>Fecha</label><input type="date" id="edFecha" value="' + esc(C.esFechaISO(g.fecha) ? g.fecha : hoy()) + '"></div>' +
+      '<div><label>Categoría</label><select id="edCat">' +
+        CATEGORIAS.map(c => '<option' + (c === g.categoria ? ' selected' : '') + '>' + esc(c) + '</option>').join('') +
+      '</select></div>' +
+    '</div>' +
+    '<label>Descripción</label><input type="text" maxlength="200" id="edDesc" value="' + esc(g.descripcion || '') + '">' +
+    '<label>Monto (COP)</label><input type="number" step="any" min="0" id="edMonto" value="' + esc(C.num(g.monto)) + '">' +
+    '<div class="ayuda">El comprobante no se puede cambiar desde aquí: si necesitas otro, elimina el registro y créalo de nuevo.</div>';
+
+  abrirEditor('Editar gasto', cuerpo, async () => {
+    exigirRed();
+    const doc = docGasto(g, {
+      fecha: $('edFecha').value,
+      descripcion: $('edDesc').value,
+      categoria: $('edCat').value,
+      monto: $('edMonto').value
     });
-    e.target.reset(); $('donPreview').innerHTML=''; donFotoData.length=0; $('donFecha').value=hoy();
-    aviso('donMsg','✓ Donación guardada');
-    await cargarDon(); pintarMiniStats();
-  }catch(err){ aviso('donMsg','Error: '+err.message,true); }
+    await db.collection('gastos').doc(id).set(doc);
+    await auditar('editar-gasto', 'gastos', id, doc.descripcion + ' · ' + fmt(doc.monto, 'COP'));
+    await recargar(['gas']);
+  });
+}
+
+async function borrar(col, id, nombre, clave){
+  const ok = await confirmar('¿Seguro que quieres eliminar ' + nombre + '?\n\nEsta acción no se puede deshacer y queda registrada en el historial.', 'Sí, eliminar');
+  if(!ok) return;
+  try{
+    exigirRed();
+    await db.collection(col).doc(id).delete();
+    await auditar('eliminar', col, id, nombre);
+    await recargar([clave]);
+  }catch(err){ alert('No se pudo eliminar: ' + errorBonito(err)); }
+}
+
+/* ================================================================
+   CONTABILIDAD
+   ================================================================ */
+function pintarContabilidad(){
+  const i = libro.ingresos, e = libro.egresos;
+
+  let html = '<div class="mini-stats">' +
+    '<div class="card mini"><div class="l">Donaciones verificadas</div><div class="v">' + i.nVerificadas + '</div></div>' +
+    '<div class="card mini"><div class="l">Recibido en COP</div><div class="v">' + esc(fmt(i.recibidoCOP,'COP')) + '</div></div>' +
+    '<div class="card mini"><div class="l">Gastado</div><div class="v">' + esc(fmt(e.totalCOP,'COP')) + '</div></div>' +
+    '<div class="card mini' + (libro.saldo < 0 ? ' neg' : '') + '"><div class="l">Saldo</div><div class="v">' + esc(fmt(libro.saldo,'COP')) + '</div></div>' +
+    '<div class="card mini"><div class="l">Entregas</div><div class="v">' + libro.entregas.n + '</div></div>' +
+    '</div>';
+
+  html += '<h3>Recaudo por moneda</h3>';
+  const monedas = Object.keys(i.porMoneda);
+  html += monedas.length
+    ? '<table class="mini-tabla"><tr><th>Moneda</th><th>Donaciones</th><th>Total</th></tr>' +
+      monedas.map(m => '<tr><td>' + esc(m) + '</td><td>' + i.porMoneda[m].n + '</td><td>' + esc(fmt(i.porMoneda[m].monto, m)) + '</td></tr>').join('') +
+      '</table>'
+    : '<p class="sub">Todavía no hay donaciones verificadas.</p>';
+
+  if(i.sinConvertir.length){
+    html += '<h3 style="margin-top:18px">Pendiente de cambio a pesos</h3>' +
+      '<table class="mini-tabla"><tr><th>Fecha</th><th>Donante</th><th>Monto</th></tr>' +
+      i.sinConvertir.map(d => '<tr><td>' + esc(fechaBonita(d.fecha)) + '</td><td>' + esc(d.donante || 'Anónimo') + '</td><td>' + esc(fmt(d.monto, d.moneda)) + '</td></tr>').join('') +
+      '</table><p class="ayuda">Estas donaciones no suman al saldo hasta que registres cuántos pesos llegaron (botón Editar).</p>';
+  }
+
+  if(e.porCategoria.length){
+    const max = e.porCategoria[0].monto || 1;
+    html += '<h3 style="margin-top:18px">Gasto por categoría</h3>' +
+      e.porCategoria.map(c =>
+        '<div class="barra-fila"><div>' + esc(c.categoria) + '</div>' +
+        '<div class="barra-pista"><div class="barra-relleno" style="width:' + Math.max(2, Math.round(c.monto / max * 100)) + '%"></div></div>' +
+        '<div class="cant">' + esc(fmt(c.monto,'COP')) + ' · ' + c.pct + '%</div></div>').join('');
+  }
+
+  if(libro.porMes.length){
+    html += '<h3 style="margin-top:18px">Movimiento mes a mes</h3>' +
+      '<table class="mini-tabla"><tr><th>Mes</th><th>Entró (COP)</th><th>Salió (COP)</th><th>Diferencia</th></tr>' +
+      libro.porMes.map(m => {
+        const dif = m.ingresosCOP - m.egresosCOP;
+        return '<tr><td>' + esc(m.mes) + '</td><td>' + esc(fmt(m.ingresosCOP,'COP')) + '</td><td>' + esc(fmt(m.egresosCOP,'COP')) +
+          '</td><td style="color:' + (dif < 0 ? 'var(--rojo)' : 'var(--verde)') + '">' + esc(fmt(dif,'COP')) + '</td></tr>';
+      }).join('') + '</table>';
+  }
+
+  html += '<p class="ayuda" style="margin-top:16px">Comprobantes: ' + i.nConComprobante + ' de ' + i.nVerificadas +
+    ' donaciones verificadas y ' + (e.n - e.nSinComprobante) + ' de ' + e.n + ' gastos tienen foto adjunta.</p>';
+
+  $('libro').innerHTML = html;
+
+  const iconos = { alta: '🚨', media: '⚠️', baja: 'ℹ️' };
+  $('alertas').innerHTML = libro.alertas.length
+    ? libro.alertas.map(a => '<div class="alerta a-' + a.nivel + '"><span class="ico">' + iconos[a.nivel] + '</span><span>' + esc(a.texto) + '</span></div>').join('')
+    : '<div class="ok">✓ Todo cuadra: no se detectaron problemas en la contabilidad.</div>';
+}
+
+/* ---------------- auditoría con IA ---------------- */
+$('btnAuditar').addEventListener('click', async () => {
+  const btn = $('btnAuditar'), caja = $('audIA');
+  btn.disabled = true;
+  caja.className = 'ia-status analizando';
+  caja.textContent = '🤖 La IA está revisando tus cuentas…';
+  $('informeIA').innerHTML = '';
+  try{
+    const resumen = C.resumenParaIA(libro, { donaciones: cache.don, gastos: cache.gas, entregas: cache.ent });
+    const data = await llamarAPI('/api/contabilidad', { resumen });
+    const inf = data.informe || {};
+    caja.className = 'ia-status listo';
+    caja.textContent = '✓ Auditoría lista.';
+
+    const etiqueta = { ok: 'Todo en orden', atencion: 'Requiere atención', critico: 'Hay algo grave' };
+    let html = '<div class="informe">' +
+      '<span class="estado e-' + esc(inf.estado) + '">' + esc(etiqueta[inf.estado] || 'Revisión') + '</span>' +
+      '<p>' + esc(inf.resumen) + '</p>';
+
+    if(inf.hallazgos && inf.hallazgos.length){
+      html += '<h4>Hallazgos</h4>' + inf.hallazgos.map(h =>
+        '<div class="hallazgo n-' + esc(h.nivel) + '">' +
+          '<div class="t">' + esc(h.titulo) + '</div>' +
+          '<div class="d">' + esc(h.detalle) + '</div>' +
+          (h.accion ? '<div class="a">👉 <b>' + esc(h.accion) + '</b></div>' : '') +
+        '</div>').join('');
+    }
+    if(inf.recomendaciones && inf.recomendaciones.length){
+      html += '<h4>Recomendaciones</h4><ul>' + inf.recomendaciones.map(r => '<li>' + esc(r) + '</li>').join('') + '</ul>';
+    }
+    if(inf.mensajePublico){
+      html += '<h4>Mensaje que podrías publicar</h4><div class="mensaje-publico">' + esc(inf.mensajePublico) + '</div>';
+    }
+    html += '<p class="ayuda" style="margin-top:12px">Redactado por IA a partir de cifras calculadas por el sistema. Revísalo antes de usarlo.</p></div>';
+    $('informeIA').innerHTML = html;
+    await auditar('auditoria-ia', null, null, 'estado: ' + inf.estado);
+  }catch(err){
+    caja.className = 'ia-status error';
+    caja.textContent = '🤖 No se pudo auditar: ' + errorBonito(err);
+  }
+  btn.disabled = false;
 });
 
-/* --- gastos --- */
-async function cargarGas(){
-  const snap=await db.collection('gastos').orderBy('fecha','desc').get();
-  cacheGas=snap.docs.map(d=>({id:d.id,...d.data()}));
-  $('listaGas').innerHTML = cacheGas.length? cacheGas.map(g=>`
-    <div class="item">
-      ${g.comprobante?`<img class="thumb" src="${g.comprobante}" onclick="verFoto(this.src)" alt="">`:''}
-      <div class="info">
-        <div class="t">${esc(g.descripcion)}</div>
-        <div class="d">${fechaBonita(g.fecha)} · ${esc(g.categoria||'Otros')}</div>
-      </div>
-      <div class="monto">${fmt(g.monto,'COP')}</div>
-      <button class="btn-rojo" onclick="borrar('gastos','${g.id}','este gasto')">Eliminar</button>
-    </div>`).join('') : '<p class="sub">Aún no hay gastos.</p>';
+/* ---------------- exportar CSV ---------------- */
+function descargar(nombre, contenido){
+  const blob = new Blob([contenido], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = nombre;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
-$('formGas').addEventListener('submit', async e=>{
-  e.preventDefault();
-  try{
-    await db.collection('gastos').add({
-      fecha:$('gasFecha').value,
-      descripcion:$('gasDesc').value.trim(),
-      categoria:$('gasCategoria').value,
-      monto:Number($('gasMonto').value),
-      comprobante:gasFotoData[0]||null,
-      creado:firebase.firestore.FieldValue.serverTimestamp()
-    });
-    e.target.reset(); $('gasPreview').innerHTML=''; gasFotoData.length=0; $('gasFecha').value=hoy();
-    aviso('gasMsg','✓ Gasto guardado');
-    await cargarGas(); pintarMiniStats();
-  }catch(err){ aviso('gasMsg','Error: '+err.message,true); }
+$('btnCsvDon').addEventListener('click', () => {
+  const filas = [['Fecha','Donante','Monto','Moneda','Recibido en COP','Estado','Origen','Tiene comprobante']];
+  cache.don.forEach(d => filas.push([d.fecha, d.donante || 'Anónimo', C.redondear(d.monto), d.moneda,
+    C.copDe(d) === null ? '' : C.copDe(d), C.estadoDonacion(d), d.origen || 'admin', imagenSegura(d.comprobante) ? 'sí' : 'no']));
+  descargar('donaciones-' + hoy() + '.csv', C.aCSV(filas));
+});
+$('btnCsvGas').addEventListener('click', () => {
+  const filas = [['Fecha','Descripción','Categoría','Monto COP','Tiene comprobante']];
+  cache.gas.forEach(g => filas.push([g.fecha, g.descripcion, g.categoria || 'Otros', C.redondear(g.monto), imagenSegura(g.comprobante) ? 'sí' : 'no']));
+  descargar('gastos-' + hoy() + '.csv', C.aCSV(filas));
+});
+$('btnCsvEnt').addEventListener('click', () => {
+  const filas = [['Fecha','Lugar','Descripción','Fotos']];
+  cache.ent.forEach(e => filas.push([e.fecha, e.lugar, e.descripcion,
+    (Array.isArray(e.fotos) ? e.fotos.filter(imagenSegura).length : 0)]));
+  descargar('entregas-' + hoy() + '.csv', C.aCSV(filas));
 });
 
-/* --- entregas --- */
-async function cargarEnt(){
-  const snap=await db.collection('entregas').orderBy('fecha','desc').get();
-  cacheEnt=snap.docs.map(d=>({id:d.id,...d.data()}));
-  $('listaEnt').innerHTML = cacheEnt.length? cacheEnt.map(en=>`
-    <div class="item">
-      ${(en.fotos&&en.fotos[0])?`<img class="thumb" src="${en.fotos[0]}" onclick="verFoto(this.src)" alt="">`:''}
-      <div class="info">
-        <div class="t">${esc(en.lugar)}</div>
-        <div class="d">${fechaBonita(en.fecha)} · ${esc((en.descripcion||'').slice(0,90))}${(en.descripcion||'').length>90?'…':''} · ${(en.fotos||[]).length} foto(s)</div>
-      </div>
-      <button class="btn-rojo" onclick="borrar('entregas','${en.id}','esta entrega')">Eliminar</button>
-    </div>`).join('') : '<p class="sub">Aún no hay entregas.</p>';
-}
-$('formEnt').addEventListener('submit', async e=>{
-  e.preventDefault();
+/* ---------------- historial ---------------- */
+async function cargarHistorial(){
+  const cont = $('historial');
+  cont.innerHTML = '<p class="sub">Cargando…</p>';
   try{
-    await db.collection('entregas').add({
-      fecha:$('entFecha').value,
-      lugar:$('entLugar').value.trim(),
-      descripcion:$('entDesc').value.trim(),
-      fotos:[...entFotosData],
-      creado:firebase.firestore.FieldValue.serverTimestamp()
-    });
-    e.target.reset(); $('entPreview').innerHTML=''; entFotosData.length=0; $('entFecha').value=hoy();
-    aviso('entMsg','✓ Entrega guardada');
-    await cargarEnt(); pintarMiniStats();
-  }catch(err){ aviso('entMsg','Error: '+err.message,true); }
-});
-
-/* --- eliminar --- */
-async function borrar(col,id,nombre){
-  if(!await confirmar(`¿Seguro que quieres eliminar ${nombre}? Esta acción no se puede deshacer.`)) return;
-  await db.collection(col).doc(id).delete();
-  await Promise.all([cargarDon(),cargarGas(),cargarEnt()]);
-  pintarMiniStats();
+    const snap = await db.collection('auditoria').orderBy('creado','desc').limit(60).get();
+    if(snap.empty){ cont.innerHTML = '<p class="sub">Todavía no hay movimientos registrados.</p>'; return; }
+    cont.innerHTML = snap.docs.map(doc => {
+      const a = doc.data();
+      const t = a.creado && a.creado.toDate ? a.creado.toDate() : null;
+      const cuando = t ? t.toLocaleString('es-CO', { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' }) : '';
+      return '<div class="log"><span class="cuando">' + esc(cuando) + '</span>' +
+        '<span><b>' + esc(a.accion) + '</b>' + (a.detalle ? (' — ' + esc(a.detalle)) : '') + '</span></div>';
+    }).join('');
+  }catch(err){
+    cont.innerHTML = '<div class="error">No se pudo cargar el historial: ' + esc(errorBonito(err)) + '</div>';
+  }
 }
 
-/* --- configuración --- */
-function filaCuenta(c={}){
-  const div=document.createElement('div');
-  div.className='cuenta-editor';
-  div.innerHTML=`
-    <button type="button" class="btn-rojo quitar" onclick="this.parentElement.remove()">Quitar</button>
-    <div class="fila">
-      <div><label>País / ámbito</label><input class="ce-pais" placeholder="🇨🇷 Costa Rica" value="${esc(c.pais||'')}"></div>
-      <div><label>Título del medio</label><input class="ce-titulo" placeholder="SINPE Móvil / Cuenta BAC / Nequi…" value="${esc(c.titulo||'')}"></div>
-    </div>
-    <label>Datos (uno por línea, formato Etiqueta: Valor)</label>
-    <textarea class="ce-datos" rows="3" placeholder="Número: +506 0000 0000&#10;A nombre de: Nombre Apellido">${esc((c.datos||[]).map(p=>p.join(': ')).join('\n'))}</textarea>
-    <label>Nota (opcional)</label>
-    <input class="ce-nota" placeholder="Opción más fácil desde Costa Rica" value="${esc(c.nota||'')}">`;
+/* ================================================================
+   CONFIGURACIÓN PÚBLICA
+   ================================================================ */
+function filaCuenta(c){
+  c = c || {};
+  const div = document.createElement('div');
+  div.className = 'cuenta-editor';
+  div.innerHTML =
+    '<button type="button" class="btn-mini btn-rojo quitar" data-accion="quitar-cuenta">Quitar</button>' +
+    '<div class="fila">' +
+      '<div><label>País / ámbito</label><input class="ce-pais" maxlength="60" placeholder="🇨🇴 Colombia · COP" value="' + esc(c.pais || '') + '"></div>' +
+      '<div><label>Título del medio</label><input class="ce-titulo" maxlength="60" placeholder="Llave Bre-B / Nequi / Transferencia ACH…" value="' + esc(c.titulo || '') + '"></div>' +
+    '</div>' +
+    '<label>Datos (uno por línea, formato Etiqueta: Valor)</label>' +
+    '<textarea class="ce-datos" rows="3" placeholder="Destinatario: Nombre Apellido&#10;Llave Bre-B: @ejemplo">' +
+      esc((Array.isArray(c.datos) ? c.datos : []).map(p => (Array.isArray(p) ? p : [p]).join(': ')).join('\n')) +
+    '</textarea>' +
+    '<label>Nota (opcional)</label>' +
+    '<input class="ce-nota" maxlength="160" placeholder="Sin comisión. Transfiere desde cualquier banco." value="' + esc(c.nota || '') + '">';
   return div;
 }
-$('btnAddCuenta').addEventListener('click',()=>$('cuentasEditor').appendChild(filaCuenta()));
+$('btnAddCuenta').addEventListener('click', () => $('cuentasEditor').appendChild(filaCuenta()));
 
-async function cargarCfg(){
-  const doc=await db.collection('config').doc('general').get();
-  const c=doc.exists?doc.data():{};
-  $('cfgContacto').value=c.contacto||'';
-  $('cfgNecesidades').value=(c.necesidades||['Ropa en excelente estado','Linternas','Carpas','Elementos de aseo','Toallas','Alimentos no perecederos','Efectivo para necesidades urgentes']).join('\n');
-  $('cuentasEditor').innerHTML='';
-  (c.cuentas&&c.cuentas.length?c.cuentas:[{}]).forEach(x=>$('cuentasEditor').appendChild(filaCuenta(x)));
+function pintarCfg(c){
+  $('cfgContacto').value = c.contacto || '';
+  $('cfgNecesidades').value = (c.necesidades && c.necesidades.length ? c.necesidades : [
+    'Ropa en excelente estado','Linternas','Carpas','Elementos de aseo','Toallas',
+    'Alimentos no perecederos','Efectivo para necesidades urgentes'
+  ]).join('\n');
+  $('cuentasEditor').innerHTML = '';
+  (c.cuentas && c.cuentas.length ? c.cuentas : [{}]).forEach(x => $('cuentasEditor').appendChild(filaCuenta(x)));
 }
-$('formCfg').addEventListener('submit', async e=>{
+
+$('formCfg').addEventListener('submit', async e => {
   e.preventDefault();
-  const cuentas=[...document.querySelectorAll('.cuenta-editor')].map(el=>({
-    pais:el.querySelector('.ce-pais').value.trim(),
-    titulo:el.querySelector('.ce-titulo').value.trim(),
-    datos:el.querySelector('.ce-datos').value.split('\n').map(l=>l.trim()).filter(Boolean)
-      .map(l=>{const i=l.indexOf(':');return i>0?[l.slice(0,i).trim(),l.slice(i+1).trim()]:['Dato',l]}),
-    nota:el.querySelector('.ce-nota').value.trim()
-  })).filter(c=>c.titulo);
+  const btn = $('btnCfg');
+  btn.disabled = true;
   try{
+    exigirRed();
+    const cuentas = [...document.querySelectorAll('#cuentasEditor .cuenta-editor')].map(el => ({
+      pais: el.querySelector('.ce-pais').value.trim().slice(0, 60),
+      titulo: el.querySelector('.ce-titulo').value.trim().slice(0, 60),
+      datos: el.querySelector('.ce-datos').value.split('\n').map(l => l.trim()).filter(Boolean).slice(0, 12)
+        .map(l => { const i = l.indexOf(':'); return i > 0 ? [l.slice(0, i).trim(), l.slice(i + 1).trim()] : ['Dato', l]; }),
+      nota: el.querySelector('.ce-nota').value.trim().slice(0, 160)
+    })).filter(c => c.titulo);
     await db.collection('config').doc('general').set({
-      contacto:$('cfgContacto').value.trim(),
-      necesidades:$('cfgNecesidades').value.split('\n').map(l=>l.trim()).filter(Boolean),
+      contacto: $('cfgContacto').value.trim().slice(0, 160),
+      necesidades: $('cfgNecesidades').value.split('\n').map(l => l.trim()).filter(Boolean).slice(0, 20),
       cuentas,
-      actualizado:firebase.firestore.FieldValue.serverTimestamp()
+      actualizado: stamp()
     });
-    aviso('cfgMsg','✓ Cambios guardados');
-  }catch(err){ aviso('cfgMsg','Error: '+err.message,true); }
+    await auditar('editar-config', 'config', 'general', cuentas.length + ' medio(s) de donación');
+    aviso('cfgMsg', '✓ Cambios guardados');
+  }catch(err){ aviso('cfgMsg', 'Error: ' + errorBonito(err), true); }
+  btn.disabled = false;
+});
+
+/* ================================================================
+   CLICS DELEGADOS (todos los botones generados dinámicamente)
+   ================================================================ */
+document.addEventListener('click', ev => {
+  const verImg = ev.target.closest('[data-ver]');
+  if(verImg){ verFoto(verImg.getAttribute('data-ver')); return; }
+
+  const btn = ev.target.closest('[data-accion]');
+  if(!btn) return;
+  const id = btn.getAttribute('data-id');
+  switch(btn.getAttribute('data-accion')){
+    case 'ia-reporte':          iaReporte(id, btn); break;
+    case 'verificar-reporte':   verificarReporte(id, btn); break;
+    case 'rechazar-reporte':    rechazarReporte(id, btn); break;
+    case 'verificar-donacion':  verificarDonacion(id, btn); break;
+    case 'editar-donacion':     editarDonacion(id); break;
+    case 'editar-gasto':        editarGasto(id); break;
+    case 'borrar-donacion':     borrar('donaciones', id, 'esta donación', 'don'); break;
+    case 'borrar-gasto':        borrar('gastos', id, 'este gasto', 'gas'); break;
+    case 'borrar-entrega':      borrar('entregas', id, 'esta entrega', 'ent'); break;
+    case 'quitar-cuenta':       btn.parentElement.remove(); break;
+  }
 });
 </script>
 </body>

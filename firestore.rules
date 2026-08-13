@@ -1,42 +1,157 @@
 rules_version = '2';
+
+// ================================================================
+// REGLAS DE SEGURIDAD — Puente Solidario
+// ----------------------------------------------------------------
+// Publicar a mano: consola de Firebase → Firestore Database →
+// pestaña "Reglas" → pegar esto → Publicar.
+//
+// IMPORTANTE: si algún día cambias el correo del administrador,
+// cámbialo también en la lista ADMINS de aquí abajo, o el panel
+// dejará de poder guardar.
+// ================================================================
+
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Cualquiera puede LEER (la página pública muestra la transparencia),
-    // pero solo los administradores autenticados pueden ESCRIBIR.
+    // ---------- quién es administrador ----------
+    // No basta con "estar autenticado": Firebase permite crear cuentas
+    // con la clave web pública, así que exigimos el correo exacto.
+    function esAdmin() {
+      return request.auth != null
+        && request.auth.token.email != null
+        && request.auth.token.email.lower() in [
+             'santiagoclavijo31@gmail.com'
+           ];
+    }
 
+    // ---------- validaciones reutilizables ----------
+    function datos() { return request.resource.data; }
+
+    function fechaOk(v) {
+      return v is string && v.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+
+    // Solo se aceptan imágenes reales en base64. Bloquea que alguien
+    // guarde HTML/JavaScript en el campo "comprobante".
+    function imagenOk(v) {
+      return v == null || (
+        v is string
+        && v.size() < 750000
+        && v.matches('^data:image/(jpeg|jpg|png|webp|gif);base64,[A-Za-z0-9+/=]+$')
+      );
+    }
+
+    function montoOk(v) {
+      return v is number && v > 0 && v < 100000000000;
+    }
+
+    function numeroOpcional(v) {
+      return v == null || (v is number && v >= 0 && v < 100000000000);
+    }
+
+    function textoOk(v, maximo) {
+      return v == null || (v is string && v.size() <= maximo);
+    }
+
+    // ================= DONACIONES (libro público) =================
+    // Lectura pública: la transparencia es el punto de la página.
+    // Escritura: solo el administrador. Toda donación nace 'pendiente'
+    // y solo el administrador la pasa a 'verificada'.
     match /donaciones/{doc} {
       allow read: if true;
-      allow write: if request.auth != null;
+
+      allow create, update: if esAdmin()
+        && datos().keys().hasAll(['fecha','donante','monto','moneda','estado'])
+        && datos().keys().hasOnly([
+             'fecha','donante','monto','moneda','equivalenteCOP','comprobante',
+             'estado','origen','reporteId','creado','verificadoEn','actualizado'
+           ])
+        && fechaOk(datos().fecha)
+        && datos().donante is string && datos().donante.size() <= 80
+        && montoOk(datos().monto)
+        && datos().moneda in ['COP','USD','CRC','EUR']
+        && numeroOpcional(datos().get('equivalenteCOP', null))
+        && imagenOk(datos().get('comprobante', null))
+        && datos().estado in ['pendiente','verificada','rechazada']
+        && textoOk(datos().get('origen', null), 20)
+        && textoOk(datos().get('reporteId', null), 60);
+
+      allow delete: if esAdmin();
     }
+
+    // ================= GASTOS =================
     match /gastos/{doc} {
       allow read: if true;
-      allow write: if request.auth != null;
+
+      allow create, update: if esAdmin()
+        && datos().keys().hasAll(['fecha','descripcion','categoria','monto'])
+        && datos().keys().hasOnly(['fecha','descripcion','categoria','monto','comprobante','creado','actualizado'])
+        && fechaOk(datos().fecha)
+        && datos().descripcion is string && datos().descripcion.size() <= 200
+        && datos().categoria is string && datos().categoria.size() <= 60
+        && montoOk(datos().monto)
+        && imagenOk(datos().get('comprobante', null));
+
+      allow delete: if esAdmin();
     }
+
+    // ================= ENTREGAS =================
     match /entregas/{doc} {
       allow read: if true;
-      allow write: if request.auth != null;
+
+      allow create, update: if esAdmin()
+        && datos().keys().hasAll(['fecha','lugar','descripcion','fotos'])
+        && datos().keys().hasOnly(['fecha','lugar','descripcion','fotos','creado','actualizado'])
+        && fechaOk(datos().fecha)
+        && datos().lugar is string && datos().lugar.size() <= 120
+        && datos().descripcion is string && datos().descripcion.size() <= 1000
+        && datos().fotos is list && datos().fotos.size() <= 4;
+
+      allow delete: if esAdmin();
     }
+
+    // ================= CONFIGURACIÓN PÚBLICA =================
     match /config/{doc} {
       allow read: if true;
-      allow write: if request.auth != null;
+      allow write: if esAdmin();
     }
 
-    // Reportes de donación enviados por los donantes desde la página
-    // pública: cualquiera puede CREAR uno (queda "pendiente"), pero solo
-    // los administradores pueden verlos, aprobarlos o borrarlos.
+    // ================= REPORTES DE DONANTES =================
+    // Cualquiera puede CREAR uno desde la página pública (queda en
+    // verificación). Solo el administrador puede verlos y decidir.
+    // Nunca se publican solos: al verificarlos se copian a /donaciones.
     match /reportes/{doc} {
-      allow create: if request.resource.data.estado == 'pendiente'
-        && request.resource.data.monto is number
-        && request.resource.data.nombre is string
-        && request.resource.data.nombre.size() <= 80
-        && (request.resource.data.comprobante == null
-            || (request.resource.data.comprobante is string
-                && request.resource.data.comprobante.size() < 600000));
-      allow read, update, delete: if request.auth != null;
+      allow create: if datos().keys().hasAll(['fecha','nombre','monto','moneda','estado'])
+        && datos().keys().hasOnly(['fecha','nombre','monto','moneda','comprobante','estado','mensaje','creado'])
+        && datos().estado == 'pendiente'
+        && fechaOk(datos().fecha)
+        && datos().nombre is string && datos().nombre.size() <= 80
+        && montoOk(datos().monto)
+        && datos().moneda in ['COP','USD','CRC','EUR','OTRA']
+        && textoOk(datos().get('mensaje', null), 300)
+        && imagenOk(datos().get('comprobante', null));
+
+      allow read, update, delete: if esAdmin();
     }
 
-    // Todo lo demás: bloqueado.
+    // ================= AUDITORÍA (solo administrador) =================
+    // Registro de todo lo que se hace en el panel. Es "solo agregar":
+    // ni siquiera el administrador puede editar o borrar el historial.
+    match /auditoria/{doc} {
+      allow read: if esAdmin();
+      allow create: if esAdmin()
+        && datos().keys().hasAll(['accion'])
+        && datos().keys().hasOnly(['accion','coleccion','docId','detalle','usuario','creado'])
+        && datos().accion is string && datos().accion.size() <= 60
+        && textoOk(datos().get('coleccion', null), 40)
+        && textoOk(datos().get('docId', null), 60)
+        && textoOk(datos().get('detalle', null), 500)
+        && textoOk(datos().get('usuario', null), 120);
+      allow update, delete: if false;
+    }
+
+    // ================= TODO LO DEMÁS: BLOQUEADO =================
     match /{document=**} {
       allow read, write: if false;
     }
