@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Puente Solidario · De Costa Rica para Colombia</title>
-<meta name="description" content="Recaudo transparente de donaciones desde Costa Rica para los afectados por el terremoto en Colombia. Cada colón y cada peso, con su comprobante.">
+<title>Puente Solidario · Unidos por Colombia</title>
+<meta name="description" content="Recaudo transparente de donaciones para los afectados por el terremoto en Colombia. Cada peso y cada dólar, con su comprobante.">
 <style>
   :root{
     --bg:#faf8f4; --surface:#ffffff; --ink:#26221c; --ink-2:#5c564c; --ink-3:#8a8478;
@@ -83,6 +83,21 @@
   .cuenta td:last-child{font-weight:600;word-break:break-word}
   .nota-cuenta{margin-top:10px;font-size:.82rem;color:var(--ink-2);border-top:1px dashed var(--line);padding-top:10px}
 
+  /* ---------- reportar donación ---------- */
+  .reporte-card{padding:26px 28px;max-width:640px}
+  .reporte-card label{display:block;font-size:.82rem;font-weight:700;color:var(--ink-2);margin:14px 0 5px}
+  .reporte-card input,.reporte-card select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:9px;
+    font-size:.95rem;font-family:var(--font);background:#fff;color:var(--ink)}
+  .reporte-card input:focus,.reporte-card select:focus{outline:2px solid var(--azul);outline-offset:0;border-color:var(--azul)}
+  .fila-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media (max-width:560px){.fila-2{grid-template-columns:1fr}}
+  .reporte-preview{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .reporte-preview img{width:72px;height:72px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+  .reporte-msg{display:none;margin-top:14px;padding:12px 16px;border-radius:9px;font-size:.9rem;border:1px solid}
+  .reporte-msg.ok{display:block;background:var(--verde-suave);border-color:#cbe5d6;color:var(--verde)}
+  .reporte-msg.err{display:block;background:#fbeae8;border-color:#eccfcb;color:var(--rojo)}
+  .nota-ia{font-size:.8rem;color:var(--ink-3);margin-top:10px}
+
   /* ---------- necesidades ---------- */
   .chips{display:flex;flex-wrap:wrap;gap:10px}
   .chip{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-size:.9rem;font-weight:600;box-shadow:var(--shadow)}
@@ -149,9 +164,10 @@
 
 <header>
   <nav>
-    <div class="brand"><span class="flags">🇨🇷🤝🇨🇴</span> Puente Solidario</div>
+    <div class="brand"><span class="flags">🤝🇨🇴</span> Puente Solidario</div>
     <div class="links">
       <a href="#donar">Cómo donar</a>
+      <a href="#reportar">Reportar donación</a>
       <a href="#recaudo">Recaudo</a>
       <a href="#gastos">Gastos</a>
       <a href="#entregas">Entregas</a>
@@ -159,8 +175,8 @@
   </nav>
   <div class="hero">
     <span class="kicker">Ayuda directa · Terremoto en Colombia</span>
-    <h1>De Costa Rica para Colombia, <em>con total transparencia</em></h1>
-    <p>Somos dos colombianos que trabajamos para una empresa de viajes costarricense. Amigos, viajeros y ticos solidarios se unieron para ayudar a los damnificados del terremoto, y aquí rendimos cuentas de cada colón, dólar y peso: cuánto entra, en qué se gasta y a quién llega.</p>
+    <h1>Unidos por Colombia, <em>con total transparencia</em></h1>
+    <p>Somos dos colombianos que ayudamos directamente a los damnificados del terremoto. Amigos, conocidos y personas solidarias de Colombia y de otros países se han unido a esta causa, y aquí rendimos cuentas de cada peso y cada dólar: cuánto entra, en qué se gasta y a quién llega.</p>
     <div class="cta">
       <a class="btn btn-primario" href="#donar">Quiero donar</a>
       <a class="btn btn-fantasma" href="#recaudo">Ver las cuentas claras</a>
@@ -198,15 +214,47 @@
   <section id="quienes">
     <div class="aviso">
       <div class="icono">🤝</div>
-      <p><strong>Importante — quiénes somos:</strong> no somos una fundación ni una ONG. Somos <strong>dos personas naturales colombianas</strong> que trabajamos para una empresa de viajes en Costa Rica. Empezamos ayudando con recursos propios y, ante la generosidad de viajeros y costarricenses que quisieron sumarse, abrimos este canal para <strong>administrar sus donaciones como particulares</strong>, directamente en la zona afectada. El dinero se distribuye según las necesidades del momento de las personas más afectadas, y en esta página publicamos <strong>todos los comprobantes</strong>: lo recaudado, lo comprado y lo entregado. Esta es una iniciativa temporal, de buena fe y de puertas abiertas: cualquier duda, escríbenos.</p>
+      <p><strong>Importante — quiénes somos:</strong> no somos una fundación ni una ONG. Somos <strong>dos personas naturales colombianas</strong>. Empezamos ayudando con recursos propios y, ante la generosidad de quienes quisieron sumarse desde Colombia y desde el exterior, abrimos este canal para <strong>administrar sus donaciones como particulares</strong>, directamente en la zona afectada. El dinero se distribuye según las necesidades del momento de las personas más afectadas, y en esta página publicamos <strong>todos los comprobantes</strong>: lo recaudado, lo comprado y lo entregado. Esta es una iniciativa temporal, de buena fe y de puertas abiertas: cualquier duda, escríbenos.</p>
     </div>
   </section>
 
   <!-- CÓMO DONAR -->
   <section id="donar">
     <h2>💛 Cómo donar</h2>
-    <p class="sub">Puedes donar desde Costa Rica o desde cualquier país. Cada aporte queda registrado en esta página con su fecha y monto (tu nombre solo aparece si tú quieres).</p>
+    <p class="sub">Puedes donar desde Colombia o desde cualquier país. Cada aporte queda registrado en esta página con su fecha y monto (tu nombre solo aparece si tú quieres).</p>
     <div class="cuentas" id="cuentas"></div>
+  </section>
+
+  <!-- REPORTAR DONACIÓN -->
+  <section id="reportar">
+    <h2>📤 ¿Ya donaste? Cuéntanos</h2>
+    <p class="sub">Si quieres, sube aquí el comprobante de tu donación. Nuestro sistema lo analiza con inteligencia artificial, nosotros lo verificamos y tu aporte queda publicado en la lista de donaciones.</p>
+    <div class="card reporte-card">
+      <form id="formReporte">
+        <label>Tu nombre (opcional — déjalo vacío para aparecer como “Anónimo”)</label>
+        <input type="text" id="repNombre" maxlength="60" placeholder="Ej: Laura R.">
+        <div class="fila-2">
+          <div>
+            <label>Monto donado</label>
+            <input type="number" id="repMonto" min="0" step="any" required placeholder="100000">
+          </div>
+          <div>
+            <label>Moneda</label>
+            <select id="repMoneda">
+              <option value="COP">$ Pesos colombianos (COP)</option>
+              <option value="USD">$ Dólares (USD)</option>
+              <option value="OTRA">Otra</option>
+            </select>
+          </div>
+        </div>
+        <label>Foto o captura del comprobante (recomendado)</label>
+        <input type="file" id="repFoto" accept="image/*">
+        <div class="reporte-preview" id="repPreview"></div>
+        <button class="btn btn-primario" type="submit" id="repBtn" style="margin-top:18px">Enviar mi donación</button>
+        <div class="reporte-msg" id="repMsg"></div>
+        <div class="nota-ia">🤖 Tu comprobante será leído por IA y verificado por nosotros antes de publicarse. No subas datos que no quieras hacer públicos.</div>
+      </form>
+    </div>
   </section>
 
   <!-- EN QUÉ SE USA -->
@@ -259,7 +307,7 @@
 
 <footer>
   <div class="franja"></div>
-  <p><strong>Puente Solidario · De Costa Rica para Colombia</strong></p>
+  <p><strong>Puente Solidario · Unidos por Colombia</strong></p>
   <p id="footerContacto"></p>
   <p style="max-width:640px;margin:10px auto 0;font-size:.82rem;color:var(--ink-3)">
     Iniciativa temporal de ayuda humanitaria administrada por dos personas naturales.
@@ -313,16 +361,16 @@ document.addEventListener('keydown', e=>{ if(e.key==='Escape') cerrarLightbox();
 const FOTO_DEMO = c => 'data:image/svg+xml;utf8,' + encodeURIComponent(
   `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300"><rect width="400" height="300" fill="${c}"/><text x="200" y="145" font-family="Arial" font-size="20" fill="#ffffff" text-anchor="middle">📷 Foto de ejemplo</text><text x="200" y="175" font-family="Arial" font-size="14" fill="#ffffffcc" text-anchor="middle">(modo demostración)</text></svg>`);
 
+const CONFIG_BASE = {
+  contacto: '',
+  necesidades: ['Ropa en excelente estado','Linternas','Carpas','Elementos de aseo','Toallas','Alimentos no perecederos','Efectivo para necesidades urgentes'],
+  cuentas: [
+    {pais:'🇨🇴 Colombia · COP', titulo:'Llave Bre-B', datos:[['Destinatario','Laura Sofia Restrepo Grisales'],['Entidad','PEXTO COLOMBIA SAS'],['Llave Bre-B','@ARQLAURARESTREPO17']], nota:'Sin comisión. Transfiere desde cualquier banco o billetera con Bre-B.'},
+    {pais:'🇺🇸 Estados Unidos · USD', titulo:'Transferencia ACH / Wire', datos:[['Destinatario','Laura Sofia Restrepo Grisales'],['Banco','Lead Bank'],['Nro. de cuenta','211103744974'],['ABA / Nro. de ruta','101019644'],['Tipo de cuenta','Corriente']], nota:'La comisión de recepción es de 3 USD; si puedes, súmala a tu donación. 💛'}
+  ]
+};
 const DEMO = {
-  config: {
-    contacto: 'WhatsApp +57 300 000 0000 · puentesolidario@example.com',
-    necesidades: ['Ropa en excelente estado','Linternas','Carpas','Elementos de aseo','Toallas','Alimentos no perecederos','Efectivo para necesidades urgentes'],
-    cuentas: [
-      {pais:'🇨🇷 Costa Rica', titulo:'SINPE Móvil', datos:[['Número','+506 0000 0000'],['A nombre de','(Nombre del recaudador en CR)']], nota:'Opción más fácil desde Costa Rica.'},
-      {pais:'🇨🇷 Costa Rica', titulo:'Cuenta bancaria (BAC)', datos:[['IBAN','CR00 0000 0000 0000 0000'],['Titular','(Nombre del titular)'],['Moneda','Colones / Dólares']], nota:'Transferencia desde cualquier banco de CR.'},
-      {pais:'🌎 Internacional', titulo:'Transferencia internacional', datos:[['Medio','(Wise / Western Union / Remitly)'],['Destinatario','(Nombre en Colombia)'],['Ciudad','(Ciudad, Colombia)']], nota:'Para donantes fuera de Costa Rica.'}
-    ]
-  },
+  config: CONFIG_BASE,
   donaciones: [
     {fecha:'2026-08-10', donante:'María F. (San José)', monto:25000, moneda:'CRC', equivalenteCOP:190000, comprobante:FOTO_DEMO('#27427c')},
     {fecha:'2026-08-09', donante:'Anónimo', monto:50, moneda:'USD', equivalenteCOP:195000, comprobante:FOTO_DEMO('#2e7d4f')},
@@ -359,7 +407,7 @@ async function cargar(){
         db.collection('entregas').orderBy('fecha','desc').get()
       ]);
       data = {
-        config: cfgSnap.exists ? cfgSnap.data() : {necesidades: DEMO.config.necesidades},
+        config: cfgSnap.exists ? cfgSnap.data() : CONFIG_BASE,
         donaciones: donSnap.docs.map(d=>d.data()),
         gastos: gasSnap.docs.map(d=>d.data()),
         entregas: entSnap.docs.map(d=>d.data())
@@ -489,6 +537,75 @@ function verFotoEntrega(i,j){
   const e = window.__data.entregas[i];
   abrirLightbox(e.fotos[j], `${e.lugar||'Entrega'} · ${fechaBonita(e.fecha)} — ${e.descripcion||''}`);
 }
+
+/* ================= reporte de donación por el donante ================= */
+function comprimirFoto(file, maxLado, maxChars){
+  return new Promise((res,rej)=>{
+    const fr = new FileReader();
+    fr.onerror = ()=>rej(new Error('No se pudo leer la imagen'));
+    fr.onload = ()=>{
+      const img = new Image();
+      img.onerror = ()=>rej(new Error('Archivo de imagen no válido'));
+      img.onload = ()=>{
+        let w=img.width, h=img.height;
+        const escala = Math.min(1, maxLado/Math.max(w,h));
+        w=Math.round(w*escala); h=Math.round(h*escala);
+        const cv=document.createElement('canvas'); cv.width=w; cv.height=h;
+        cv.getContext('2d').drawImage(img,0,0,w,h);
+        let q=0.75, out=cv.toDataURL('image/jpeg',q);
+        while(out.length>maxChars && q>0.35){ q-=0.1; out=cv.toDataURL('image/jpeg',q); }
+        res(out);
+      };
+      img.src = fr.result;
+    };
+    fr.readAsDataURL(file);
+  });
+}
+
+let repFotoData = null;
+$('repFoto').addEventListener('change', async ()=>{
+  $('repPreview').innerHTML=''; repFotoData=null;
+  const f = $('repFoto').files[0];
+  if(!f) return;
+  try{
+    repFotoData = await comprimirFoto(f, 1280, 450000);
+    const im=document.createElement('img'); im.src=repFotoData; $('repPreview').appendChild(im);
+  }catch(e){
+    $('repMsg').className='reporte-msg err';
+    $('repMsg').textContent='La imagen no se pudo procesar: '+e.message;
+  }
+});
+
+$('formReporte').addEventListener('submit', async e=>{
+  e.preventDefault();
+  const msg = $('repMsg');
+  if(!configurado || !db){
+    msg.className='reporte-msg err';
+    msg.textContent='Esta es una vista de demostración; el envío estará disponible en la página publicada.';
+    return;
+  }
+  $('repBtn').disabled = true;
+  msg.className='reporte-msg'; msg.style.display='none';
+  try{
+    const d = new Date();
+    await db.collection('reportes').add({
+      fecha: d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),
+      nombre: $('repNombre').value.trim().slice(0,60) || 'Anónimo',
+      monto: Number($('repMonto').value) || 0,
+      moneda: $('repMoneda').value,
+      comprobante: repFotoData,
+      estado: 'pendiente',
+      creado: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    e.target.reset(); $('repPreview').innerHTML=''; repFotoData=null;
+    msg.className='reporte-msg ok';
+    msg.textContent='💛 ¡Mil gracias por tu donación! La verificaremos y en poco tiempo aparecerá publicada en la lista de donaciones.';
+  }catch(err){
+    msg.className='reporte-msg err';
+    msg.textContent='No se pudo enviar: '+err.message+'. Intenta de nuevo o escríbenos.';
+  }
+  $('repBtn').disabled = false;
+});
 
 cargar();
 </script>
