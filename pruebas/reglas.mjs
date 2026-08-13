@@ -1,3 +1,4 @@
+import { accesoGoogle } from './acceso-google.mjs';
 import os from 'node:os';
 import { fileURLToPath } from 'node:url';
 // Prueba las reglas de Firestore con la API de simulacion de Firebase.
@@ -13,18 +14,7 @@ const IMG = 'data:image/jpeg;base64,' + 'A'.repeat(40);
 let ok = 0, fallos = 0;
 const chequear = (n, c, d) => c ? (ok++, console.log('  \u2713 ' + n)) : (fallos++, console.log('  \u2717 ' + n + (d ? '  -> ' + d : '')));
 
-async function token() {
-  const cfg = JSON.parse(fs.readFileSync(os.homedir() + '/.config/configstore/firebase-tools.json', 'utf8'));
-  const r = await fetch('https://oauth2.googleapis.com/token', {
-    method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({
-      client_id: '563584335869-fgrhgmd47bqnekij5i8b5pr03ho849e6.apps.googleusercontent.com',
-      client_secret: 'j9iVZfS8kkCEFUPaAeJV0sAi',
-      refresh_token: cfg.tokens.refresh_token, grant_type: 'refresh_token'
-    })
-  });
-  return (await r.json()).access_token;
-}
+
 
 
 
@@ -145,7 +135,7 @@ caso('nadie puede leer una coleccion no prevista', 'DENY',
   { correo: null, metodo: 'get', ruta: '/loquesea/x' });
 
 /* ---------------- ejecutar ---------------- */
-const acceso = await token();
+const acceso = await accesoGoogle();
 const contenido = fs.readFileSync(RAIZ + '/firestore.rules', 'utf8');
 
 const r = await fetch(`https://firebaserules.googleapis.com/v1/projects/${PROYECTO}:test`, {
@@ -174,4 +164,4 @@ console.log('\n== Reglas de Firestore (simulacion oficial de Firebase) ==');
 
 console.log('\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500');
 console.log(`${ok} comprobaciones OK, ${fallos} fallidas`);
-process.exit(fallos ? 1 : 0);
+process.exitCode = fallos ? 1 : 0;   // salida limpia: forzar exit puede abortar Node en Windows

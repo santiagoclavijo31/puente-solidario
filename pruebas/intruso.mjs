@@ -1,7 +1,14 @@
+import { fileURLToPath } from 'node:url';
 // Crea un usuario REAL (no administrador), comprueba que no puede hacer nada,
 // y lo borra. Es la prueba definitiva del hueco de seguridad que estaba abierto.
 import fs from 'node:fs'; import os from 'node:os';
-const CLAVE='AIzaSyCG0yGzhcANq0z9S2CV4MGKCVWj4pWjM7U', PROY='ayudas-colombia';
+// La clave web se lee de firebase-config.js: es la misma que usa el navegador
+// y es publica por diseno, pero no hace falta repetirla en mas archivos.
+const CLAVE_WEB = /apiKey:\s*"([^"]+)"/.exec(
+  fs.readFileSync(fileURLToPath(new URL('../firebase-config.js', import.meta.url)), 'utf8'))[1];
+const PROY='ayudas-colombia';
+const CLAVE=CLAVE_WEB;
+
 const SITIO='https://puente-solidario.netlify.app';
 const FS=`https://firestore.googleapis.com/v1/projects/${PROY}/databases/(default)/documents`;
 let ok=0,fallos=0;

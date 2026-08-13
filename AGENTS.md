@@ -92,6 +92,35 @@ Si `config/general` no existe, `index.html` usa `CONFIG_BASE` con las cuentas re
 - 🇨🇴 Llave Bre-B: Laura Sofia Restrepo Grisales · PEXTO COLOMBIA SAS · `@ARQLAURARESTREPO17`
 - 🇺🇸 ACH/Wire: Laura Sofia Restrepo Grisales · Lead Bank · Cta 211103744974 · ABA 101019644
 
+## La alerta de GitHub por la "Google API key"
+
+Es `apiKey` de `firebase-config.js`, la **clave web de Firebase**. Va dentro de la página
+por diseño y no hay que rotarla: solo identifica el proyecto ante Google. GitHub la marca
+porque su escáner no distingue una clave web de Firebase de una clave de servicio.
+
+Lo que sí se hizo al respecto:
+
+- Las **funciones de Netlify ya no la usan**. Antes preguntaban a
+  `identitytoolkit/accounts:lookup` con la clave en cada petición; ahora verifican el
+  token localmente: comprueban la firma RS256 contra las claves públicas de Google
+  (`securetoken@system.gserviceaccount.com`, cacheadas según su `Cache-Control`), más
+  `aud`, `iss`, `exp` e `iat`. Menos latencia, sin clave en el servidor y sin depender de
+  la cuota de identitytoolkit. Probado con tokens reales en `pruebas/sesion.mjs`.
+- Las **pruebas no guardan ninguna credencial**: `pruebas/acceso-google.mjs` reutiliza la
+  sesión de la herramienta oficial de Firebase que ya está en el computador, y si caducó,
+  la renueva ejecutando un comando de `firebase-tools`.
+
+Pendiente (decisión del dueño, en la consola de Google):
+
+- **Desactivar el registro público** (Authentication → Settings → User actions). Hoy
+  `client.permissions` está vacío, así que cualquiera puede crearse una cuenta con la
+  clave web. No sirve de nada para atacar (las reglas lo bloquean todo), pero permite
+  ensuciar la lista de usuarios. Los dos administradores se crean a mano, así que
+  desactivarlo no afecta a nada. Ojo: `pruebas/sesion.mjs` e `intruso.mjs` crean cuentas
+  temporales; si se desactiva, esas pruebas se saltan solas.
+- **Restringir la clave por dominio** (`puente-solidario.netlify.app`, `localhost`). Ahora
+  ya se puede: ninguna función de servidor la usa.
+
 ## Seguridad (no relajar sin pensarlo)
 
 - **`esAdmin()` exige el correo exacto**, no solo `request.auth != null`. Motivo: con la clave

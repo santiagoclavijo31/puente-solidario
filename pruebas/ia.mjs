@@ -1,3 +1,5 @@
+import { fileURLToPath } from 'node:url';
+import { accesoGoogle } from './acceso-google.mjs';
 // Prueba las dos funciones de IA en produccion con una sesion REAL de administrador.
 // El token se obtiene firmando un token propio con la cuenta de servicio del proyecto
 // (permiso de dueño), sin tocar ni conocer la contraseña de nadie.
@@ -5,23 +7,16 @@ import fs from 'node:fs';
 import os from 'node:os';
 
 const PROYECTO = 'ayudas-colombia';
-const CLAVE_WEB = 'AIzaSyCG0yGzhcANq0z9S2CV4MGKCVWj4pWjM7U';
+// La clave web se lee de firebase-config.js: es la misma que usa el navegador
+// y es publica por diseno, pero no hace falta repetirla en mas archivos.
+const CLAVE_WEB = /apiKey:\s*"([^"]+)"/.exec(
+  fs.readFileSync(fileURLToPath(new URL('../firebase-config.js', import.meta.url)), 'utf8'))[1];
+
 const SITIO = 'https://puente-solidario.netlify.app';
 let ok = 0, fallos = 0;
 const chequear = (n, c, d) => c ? (ok++, console.log('  ✓ ' + n)) : (fallos++, console.log('  ✗ ' + n + (d ? '  -> ' + d : '')));
 
-async function accesoGoogle() {
-  const cfg = JSON.parse(fs.readFileSync(os.homedir() + '/.config/configstore/firebase-tools.json', 'utf8'));
-  const r = await fetch('https://oauth2.googleapis.com/token', {
-    method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({
-      client_id: '563584335869-fgrhgmd47bqnekij5i8b5pr03ho849e6.apps.googleusercontent.com',
-      client_secret: 'j9iVZfS8kkCEFUPaAeJV0sAi',
-      refresh_token: cfg.tokens.refresh_token, grant_type: 'refresh_token'
-    })
-  });
-  return (await r.json()).access_token;
-}
+
 
 /** Devuelve un idToken de Firebase para el correo indicado. */
 async function sesionDe(correo, acceso) {

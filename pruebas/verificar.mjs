@@ -284,4 +284,4 @@ for (const f of ['index.html', 'admin.html']) {
 try { fs.rmSync(TMP, { recursive: true, force: true }); } catch {}
 console.log('\n────────────────────────────');
 console.log(`${ok} comprobaciones OK, ${fallos} fallidas`);
-process.exit(fallos ? 1 : 0);
+process.exitCode = fallos ? 1 : 0;   // salida limpia: forzar exit puede abortar Node en Windows

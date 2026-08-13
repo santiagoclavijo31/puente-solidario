@@ -1,3 +1,4 @@
+import { accesoGoogle } from './acceso-google.mjs';
 import os from 'node:os';
 // Prueba los flujos en un navegador de verdad (Chrome), contra la base de datos real.
 // Lo que cree durante la prueba se borra al final.
@@ -11,18 +12,7 @@ const chequear = (n, c, d) => c ? (ok++, console.log('  \u2713 ' + n)) : (fallos
 const esperar = ms => new Promise(r => setTimeout(r, ms));
 
 /* ---------- acceso de administrador para comprobar y limpiar ---------- */
-async function tokenAdmin() {
-  const cfg = JSON.parse(fs.readFileSync(os.homedir() + '/.config/configstore/firebase-tools.json', 'utf8'));
-  const r = await fetch('https://oauth2.googleapis.com/token', {
-    method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({
-      client_id: '563584335869-fgrhgmd47bqnekij5i8b5pr03ho849e6.apps.googleusercontent.com',
-      client_secret: 'j9iVZfS8kkCEFUPaAeJV0sAi',
-      refresh_token: cfg.tokens.refresh_token, grant_type: 'refresh_token'
-    })
-  });
-  return (await r.json()).access_token;
-}
+
 const FS = 'https://firestore.googleapis.com/v1/projects/ayudas-colombia/databases/(default)/documents';
 async function listar(col, tok) {
   const r = await fetch(`${FS}/${col}?pageSize=100`, { headers: { Authorization: 'Bearer ' + tok } });
@@ -74,7 +64,7 @@ ws.addEventListener('message', e => {
 await enviar('Page.enable');
 await enviar('Runtime.enable');
 
-const tok = await tokenAdmin();
+const tok = await accesoGoogle();
 const creados = [];
 
 try {

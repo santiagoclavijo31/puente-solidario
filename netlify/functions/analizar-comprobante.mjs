@@ -11,9 +11,9 @@
 //   MODELO_IA          (opcional)    → modelo de Claude a usar
 // ================================================================
 
-// Clave web pública del proyecto Firebase (no es secreta: solo sirve
-// para VERIFICAR el token de sesión de quien llama).
-const FIREBASE_API_KEY = "AIzaSyCG0yGzhcANq0z9S2CV4MGKCVWj4pWjM7U";
+import { X509Certificate, createVerify } from "node:crypto";
+
+const PROYECTO = "ayudas-colombia";
 
 // Debe coincidir con la lista esAdmin() de firestore.rules.
 const ADMINS_POR_DEFECTO = ["santiagoclavijo31@gmail.com", "lauresstrepo1717@gmail.com"];
@@ -42,32 +42,68 @@ function admins() {
   return env.length ? env : ADMINS_POR_DEFECTO;
 }
 
-/** Devuelve el correo del admin si el token es válido; si no, null. */
-async function verificarAdmin(idToken) {
-  if (typeof idToken !== "string" || idToken.length < 20 || idToken.length > 8000) return null;
+// ---- Verificación de la sesión de Firebase ----
+// Se comprueba la FIRMA del token con las claves públicas de Google, aquí mismo.
+// Antes se le preguntaba a Google por cada llamada usando la clave web del
+// proyecto; hacerlo así evita tener esa clave en el servidor, quita una llamada
+// de red por petición y no depende de la cuota de identitytoolkit.
+
+const CERTS = "https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com";
+let cacheCerts = { datos: null, expira: 0 };
+
+async function clavesDeGoogle() {
+  if (cacheCerts.datos && Date.now() < cacheCerts.expira) return cacheCerts.datos;
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), 10_000);
   try {
-    const ver = await fetch(
-      `https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${FIREBASE_API_KEY}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ idToken }),
-        signal: ctrl.signal
-      }
-    );
-    if (!ver.ok) return null;
-    const data = await ver.json();
-    const user = data.users && data.users[0];
-    if (!user || !user.email) return null;
-    const correo = String(user.email).toLowerCase();
-    return admins().includes(correo) ? correo : null;
+    const r = await fetch(CERTS, { signal: ctrl.signal });
+    if (!r.ok) return null;
+    const datos = await r.json();
+    const m = /max-age=(\d+)/.exec(r.headers.get("cache-control") || "");
+    cacheCerts = { datos, expira: Date.now() + (m ? Number(m[1]) : 3600) * 1000 };
+    return datos;
   } catch {
     return null;
   } finally {
     clearTimeout(t);
   }
+}
+
+const desdeBase64Url = s => Buffer.from(s.replace(/-/g, "+").replace(/_/g, "/"), "base64");
+
+/** Devuelve el correo si el token es de un administrador; si no, null. */
+async function verificarAdmin(idToken) {
+  if (typeof idToken !== "string" || idToken.length < 20 || idToken.length > 8000) return null;
+  const partes = idToken.split(".");
+  if (partes.length !== 3) return null;
+
+  let cabecera, cuerpo;
+  try {
+    cabecera = JSON.parse(desdeBase64Url(partes[0]).toString("utf8"));
+    cuerpo = JSON.parse(desdeBase64Url(partes[1]).toString("utf8"));
+  } catch { return null; }
+
+  // 1. el token tiene que ser de ESTE proyecto y estar vigente
+  const ahora = Math.floor(Date.now() / 1000);
+  if (cabecera.alg !== "RS256" || !cabecera.kid) return null;
+  if (cuerpo.aud !== PROYECTO) return null;
+  if (cuerpo.iss !== `https://securetoken.google.com/${PROYECTO}`) return null;
+  if (!cuerpo.sub || typeof cuerpo.sub !== "string") return null;
+  if (!(Number(cuerpo.exp) > ahora)) return null;
+  if (!(Number(cuerpo.iat) <= ahora + 300)) return null;   // margen por relojes desfasados
+
+  // 2. la firma tiene que ser de Google
+  const certs = await clavesDeGoogle();
+  if (!certs || !certs[cabecera.kid]) return null;
+  try {
+    const v = createVerify("RSA-SHA256");
+    v.update(partes[0] + "." + partes[1]);
+    if (!v.verify(new X509Certificate(certs[cabecera.kid]).publicKey, desdeBase64Url(partes[2]))) return null;
+  } catch { return null; }
+
+  // 3. y el correo tiene que ser de un administrador
+  const correo = String(cuerpo.email || "").toLowerCase();
+  return correo && admins().includes(correo) ? correo : null;
 }
 
 export default async (req) => {
