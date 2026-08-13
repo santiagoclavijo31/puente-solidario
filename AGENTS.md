@@ -123,6 +123,42 @@ Además hay revisiones automáticas **sin IA** en `Contabilidad.calcular().alert
 saldo negativo, divisas sin convertir, gastos sin comprobante, duplicados, fechas futuras
 o inválidas, montos ≤ 0, entregas sin foto, cosas por verificar.
 
+## Identidad visual (`assets/`)
+
+Kit de ilustraciones generado con IA, en la paleta del proyecto. Conviven dos cosas:
+
+- **Originales**: `assets/hf_*.png`, 20 archivos de 4096 px (~190 MB). Son los archivos
+  fuente, viven SOLO en el computador del dueño: están en `.gitignore` a propósito
+  (Netlify publica la carpeta entera, subirlos dispararía el peso del sitio).
+- **Versiones web**: `assets/<nombre>.png`, 19 piezas con el fondo recortado, en total
+  ~600 KB. Son las que usan las páginas.
+
+Cómo se recortó el fondo (por si hay que rehacerlo o añadir piezas):
+
+1. **No vale con borrar todo lo blanco**: perforaría los blancos interiores del dibujo
+   (el papel del icono de verificación, la pantalla del móvil, el documento del robot).
+   Se hace un **relleno por difusión desde los bordes**, así solo desaparece el blanco
+   conectado con el exterior.
+2. Los píxeles del contorno (mezcla de color y blanco por el suavizado) reciben
+   transparencia parcial y se les **descuenta el blanco mezclado**
+   (`real = (observado - 255*(1-a)) / a`), o queda un halo claro alrededor.
+3. Después se **rellenan de blanco los huecos encerrados**, cerrando antes los contornos
+   con una dilatación. Ojo: hay que devolver el exterior a su sitio dilatándolo de vuelta,
+   o esa banda se rellena y aparece un borde blanco (pasó, y se ve al instante poniendo
+   el icono sobre fondo azul).
+4. Cada pieza se recorta a su contenido y se exporta a ~3x el tamaño al que se ve en
+   pantalla, con paleta de color si sale más ligero.
+5. El patrón del pie es un mosaico repetible: se midió el periodo del dibujo por
+   autocorrelación (FFT) y se recortó exactamente un periodo de una zona limpia.
+
+Los scripts que hicieron esto no están en el repo (fueron de un solo uso, en Python con
+Pillow + numpy); el procedimiento de arriba basta para reproducirlos.
+
+**Al usarlas:** `logo-horizontal.png` y `unidos-por-pereira.png` llevan texto azul oscuro,
+así que **solo funcionan sobre fondo claro**. Sobre el azul del header va `sello.png`.
+Hay una prueba que comprueba que las imágenes referenciadas existen y que el `width`/`height`
+declarado coincide con el archivo real.
+
 ## Convenciones
 
 - Todo en **español**, monedas con `Intl.NumberFormat`, fechas `YYYY-MM-DD`.

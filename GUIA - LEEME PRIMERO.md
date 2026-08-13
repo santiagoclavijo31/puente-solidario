@@ -104,6 +104,28 @@ sigue funcionando (llenas los campos a mano).
 
 ---
 
+## 🎨 Las imágenes de la marca
+
+Las 20 ilustraciones que pusiste en `assets/` ya están recortadas sin fondo blanco y
+puestas en la página: el logo en la cabecera, la franja de las manos bajo el título, los
+iconos de cada necesidad y de cada categoría de gasto, los símbolos de Pereira (el
+viaducto, el Bolívar, el paisaje cafetero) y el sello «Unidos por Pereira» en el pie.
+
+También se generaron:
+
+- El **icono de la pestaña del navegador** (el corazón con la bandera) y el icono para
+  cuando alguien guarda la página en la pantalla de inicio del celular.
+- La **vista previa al compartir el enlace**: cuando pegues
+  `puente-solidario.netlify.app` en WhatsApp, sale una tarjeta con el logo y las manos
+  en vez de un enlace pelado. Vale la pena para difundir la campaña.
+
+> Los archivos originales de 4096 px pesan unos 190 MB entre todos. Se quedan en tu
+> computador y **no se suben** al sitio: en la web van copias optimizadas que, todas
+> juntas, pesan menos de 600 KB, para que la página cargue rápido con datos móviles.
+> Si algún día borras la carpeta, avísame antes: son los archivos fuente.
+
+---
+
 ## 📱 El día a día
 
 1. **Entra a la página pública** un donante y sube su comprobante → te aparece en
