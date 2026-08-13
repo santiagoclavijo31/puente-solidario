@@ -77,9 +77,9 @@ export default async (req) => {
 
   // ---- 3. Pedirle a Claude que analice el comprobante ----
   const esGasto = contexto === "gasto";
-  const prompt = `Analiza esta imagen de un comprobante (puede ser una transferencia bancaria, SINPE Móvil de Costa Rica, Nequi/Bancolombia de Colombia, una factura de compra o un recibo).
+  const prompt = `Analiza esta imagen de un comprobante (puede ser una transferencia bancaria en EE. UU. tipo ACH/Wire, un pago por Bre-B/Nequi/Daviplata/Bancolombia de Colombia, una transferencia internacional, una factura de compra o un recibo).
 
-Contexto: el usuario lo está registrando como ${esGasto ? "un GASTO (compra de ayudas humanitarias en Colombia, en pesos colombianos)" : "una DONACIÓN recibida (normalmente desde Costa Rica en colones CRC, o en USD o COP)"}.
+Contexto: el usuario lo está registrando como ${esGasto ? "un GASTO (compra de ayudas humanitarias en Colombia, en pesos colombianos)" : "una DONACIÓN recibida (normalmente en USD a una cuenta de EE. UU. — Lead Bank — o en pesos colombianos vía Bre-B; puede venir de cualquier país)"}.
 
 Responde ÚNICAMENTE con un objeto JSON válido, sin texto adicional ni markdown, con esta estructura exacta:
 {
@@ -94,7 +94,7 @@ Responde ÚNICAMENTE con un objeto JSON válido, sin texto adicional ni markdown
   "notas": aclaraciones breves si algo no se ve bien, o null
 }
 
-Pistas para la moneda: ₡ o "colones" → CRC; $ en Costa Rica suele ser USD si lo dice; "COP", "pesos" o bancos colombianos (Bancolombia, Nequi, Daviplata, BBVA Colombia) → COP. Los montos usan a veces punto o coma como separador de miles: interpreta el valor real.`;
+Pistas para la moneda: "COP", "pesos", Bre-B o bancos colombianos (Bancolombia, Nequi, Daviplata, PEXTO, BBVA Colombia) → COP; bancos de EE. UU. (Lead Bank, ACH, Wire) o "USD" → USD; ₡ o "colones" → CRC. Los montos usan a veces punto o coma como separador de miles: interpreta el valor real.`;
 
   let resp;
   try {
