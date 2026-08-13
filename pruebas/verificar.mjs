@@ -233,6 +233,53 @@ for (const f of ['index.html', 'admin.html']) {
   chequear('admin.html: cada botón data-accion tiene su manejador', sinCaso.length === 0, 'sin manejador: ' + sinCaso.join(', '));
 }
 
+/* ---------- 6. imágenes: que existan y que midan lo que dicen ---------- */
+console.log('\n== Imágenes de la marca ==');
+
+// Lee el tamaño real de un PNG directamente de su cabecera IHDR (sin librerías).
+function tamanoPNG(ruta) {
+  const b = fs.readFileSync(ruta);
+  if (b.length < 24 || b.readUInt32BE(0) !== 0x89504e47) return null;
+  return { w: b.readUInt32BE(16), h: b.readUInt32BE(20) };
+}
+
+for (const f of ['index.html', 'admin.html']) {
+  const html = fs.readFileSync(path.join(RAIZ, f), 'utf8');
+  const refs = new Set();
+  for (const m of html.matchAll(/(?:src|href)="((?:assets\/|favicon|apple-touch)[^"]+)"/g)) refs.add(m[1]);
+  for (const m of html.matchAll(/url\("([^"]+)"\)/g)) refs.add(m[1]);
+  // las que arma el JavaScript: 'assets/' + nombre
+  for (const m of html.matchAll(/'(icono-[a-z]+\.png)'/g)) refs.add('assets/' + m[1]);
+
+  // se ignoran las rutas que el JavaScript arma al vuelo ('assets/' + nombre)
+  const rotas = [...refs].filter(r => !/['+]/.test(r) && !fs.existsSync(path.join(RAIZ, r)));
+  chequear(`${f}: las ${refs.size} imágenes referenciadas existen`, rotas.length === 0, 'faltan: ' + rotas.join(', '));
+
+  // width/height declarados vs. tamaño real (evita saltos de maquetación y deformación)
+  const malas = [];
+  for (const m of html.matchAll(/<img[^>]*src="(assets\/[^"]+\.png)"[^>]*>/g)) {
+    const w = /width="(\d+)"/.exec(m[0]), h = /height="(\d+)"/.exec(m[0]);
+    if (!w || !h) continue;
+    const real = tamanoPNG(path.join(RAIZ, m[1]));
+    if (!real) continue;
+    const propuesto = Number(w[1]) / Number(h[1]), verdadero = real.w / real.h;
+    if (Math.abs(propuesto - verdadero) > 0.02) {
+      malas.push(`${m[1]} dice ${w[1]}x${h[1]} pero mide ${real.w}x${real.h}`);
+    }
+  }
+  chequear(`${f}: las proporciones declaradas son correctas`, malas.length === 0, malas.join(' | '));
+}
+
+// los favicons tienen que existir en la raíz
+['favicon.ico', 'favicon.png', 'apple-touch-icon.png', 'assets/compartir.jpg'].forEach(n =>
+  chequear(`existe ${n}`, fs.existsSync(path.join(RAIZ, n))));
+
+// los originales de 4096 px NO deben acabar en el repositorio
+{
+  const gi = fs.readFileSync(path.join(RAIZ, '.gitignore'), 'utf8');
+  chequear('.gitignore excluye los originales pesados', /assets\/hf_\*\.png/.test(gi));
+}
+
 /* ---------- resultado ---------- */
 try { fs.rmSync(TMP, { recursive: true, force: true }); } catch {}
 console.log('\n────────────────────────────');

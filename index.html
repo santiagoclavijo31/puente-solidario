@@ -5,6 +5,23 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Puente Solidario · Unidos por Pereira</title>
 <meta name="description" content="Recaudo transparente de donaciones para las personas más damnificadas por el terremoto en Pereira. Cada peso y cada dólar, con su comprobante verificado.">
+
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#27427c">
+
+<!-- Vista previa al compartir el enlace por WhatsApp, Facebook, etc. -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Puente Solidario">
+<meta property="og:title" content="Puente Solidario · Unidos por Pereira">
+<meta property="og:description" content="Donaciones para los damnificados del terremoto en Pereira, con las cuentas a la vista: cada peso y cada dólar, con su comprobante verificado.">
+<meta property="og:image" content="https://puente-solidario.netlify.app/assets/compartir.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://puente-solidario.netlify.app/">
+<meta property="og:locale" content="es_CO">
+<meta name="twitter:card" content="summary_large_image">
 <style>
   :root{
     --bg:#faf8f4; --surface:#ffffff; --ink:#26221c; --ink-2:#5c564c; --ink-3:#8a8478;
@@ -32,7 +49,7 @@
     background:linear-gradient(90deg,var(--amarillo) 0 50%,var(--azul) 50% 75%,var(--rojo) 75% 100%)}
   nav{max-width:1080px;margin:0 auto;padding:18px 24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
   .brand{font-weight:800;font-size:1.05rem;letter-spacing:.2px;display:flex;align-items:center;gap:10px}
-  .brand .flags{font-size:1.15rem;letter-spacing:2px}
+  .brand img{width:46px;height:46px;flex:none}
   nav .links{margin-left:auto;display:flex;gap:18px;flex-wrap:wrap}
   nav .links a{color:rgba(255,255,255,.85);text-decoration:none;font-size:.9rem;font-weight:600}
   nav .links a:hover{color:#fff}
@@ -68,9 +85,21 @@
   .stat.gasto{border-top:4px solid var(--azul)}
   .stat.entregas{border-top:4px solid var(--rojo)}
 
+  /* ---------- franja ilustrada ---------- */
+  .franja-banner{margin-top:26px;display:flex;justify-content:center}
+  .franja-banner img{width:100%;max-width:940px;height:auto}
+
+  /* ---------- símbolos de Pereira ---------- */
+  .simbolos{display:flex;gap:26px;flex-wrap:wrap;justify-content:center;margin-top:18px;
+    padding:16px 20px;border-top:1px dashed var(--line)}
+  .simbolos figure{text-align:center}
+  .simbolos img{height:64px;width:auto;margin:0 auto}
+  .simbolos figcaption{font-size:.76rem;color:var(--ink-3);margin-top:6px;font-weight:600}
+
   /* ---------- aviso ---------- */
   .aviso{display:flex;gap:16px;padding:22px 24px;background:var(--amarillo-suave);border:1px solid #ecd9a0;border-radius:var(--radius)}
   .aviso .icono{font-size:1.5rem;line-height:1}
+  .aviso .icono-img{width:54px;height:54px;flex:none;align-self:flex-start}
   .aviso p{font-size:.95rem;color:#5c4a10}
   .aviso strong{color:#453705}
   .aviso + .aviso{margin-top:12px}
@@ -102,11 +131,15 @@
   .reporte-msg{display:none;margin-top:14px;padding:12px 16px;border-radius:9px;font-size:.9rem;border:1px solid}
   .reporte-msg.ok{display:block;background:var(--verde-suave);border-color:#cbe5d6;color:var(--verde)}
   .reporte-msg.err{display:block;background:#fbeae8;border-color:#eccfcb;color:var(--rojo)}
-  .nota-ia{font-size:.8rem;color:var(--ink-3);margin-top:10px}
+  .nota-ia{font-size:.8rem;color:var(--ink-3);margin-top:12px;display:flex;align-items:center;gap:10px}
+  .nota-ia img{width:34px;height:34px;flex:none}
 
   /* ---------- necesidades ---------- */
   .chips{display:flex;flex-wrap:wrap;gap:10px}
-  .chip{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-size:.9rem;font-weight:600;box-shadow:var(--shadow)}
+  .chip{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:7px 16px 7px 9px;font-size:.9rem;
+    font-weight:600;box-shadow:var(--shadow);display:flex;align-items:center;gap:8px}
+  .chip img{width:28px;height:28px;flex:none}
+  .chip.sin-icono{padding-left:16px}
 
   /* ---------- tablas ---------- */
   .tabla-wrap{overflow-x:auto;border-radius:var(--radius)}
@@ -114,6 +147,8 @@
   table.datos th{background:var(--azul-claro);color:var(--azul-osc);text-align:left;padding:12px 16px;font-size:.78rem;
     letter-spacing:.5px;text-transform:uppercase;white-space:nowrap}
   table.datos td{padding:12px 16px;border-top:1px solid var(--line-soft);vertical-align:middle}
+  .cat{display:flex;align-items:center;gap:8px}
+  .cat img{width:26px;height:26px;flex:none}
   table.datos tr:hover td{background:#fbfaf6}
   .monto{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
   .moneda-tag{display:inline-block;font-size:.7rem;font-weight:800;letter-spacing:.4px;padding:2px 8px;border-radius:999px;margin-left:6px;vertical-align:middle}
@@ -153,7 +188,11 @@
   #lightbox .pie{color:#d9d4ca;font-size:.9rem;text-align:center;max-width:700px}
   #lightbox .cerrar{position:absolute;top:18px;right:22px;background:none;border:0;color:#fff;font-size:2rem;cursor:pointer;line-height:1}
 
-  footer{border-top:1px solid var(--line);margin-top:80px;padding:36px 24px 48px;text-align:center;color:var(--ink-2);font-size:.9rem}
+  footer{border-top:1px solid var(--line);margin-top:80px;padding:36px 24px 48px;text-align:center;color:var(--ink-2);font-size:.9rem;
+    background-image:url("assets/patron.png");background-size:300px;background-repeat:repeat;position:relative}
+  footer > *{position:relative}
+  footer::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(250,248,244,.86) 0%,rgba(250,248,244,.96) 100%)}
+  footer .lockup{width:100%;max-width:270px;margin:0 auto 18px;height:auto}
   footer .franja{width:120px;height:5px;border-radius:3px;margin:0 auto 20px;
     background:linear-gradient(90deg,var(--amarillo) 0 50%,var(--azul) 50% 75%,var(--rojo) 75% 100%)}
   footer a{font-weight:600}
@@ -172,7 +211,7 @@
 
 <header>
   <nav>
-    <div class="brand"><span class="flags">🤝🇨🇴</span> Puente Solidario</div>
+    <div class="brand"><img src="assets/sello.png" alt="" width="46" height="46"> Puente Solidario</div>
     <div class="links">
       <a href="#donar">Cómo donar</a>
       <a href="#reportar">Reportar donación</a>
@@ -218,15 +257,40 @@
     </div>
   </div>
 
+  <!-- FRANJA ILUSTRADA -->
+  <div class="franja-banner">
+    <img src="assets/banner-manos.png" width="1400" height="594"
+         alt="Manos alzadas bajo un puente dorado, sobre las montañas del paisaje cafetero de Pereira">
+  </div>
+
   <!-- AVISO -->
   <section id="quienes">
     <div class="aviso">
-      <div class="icono">🤝</div>
+      <img class="icono-img" src="assets/isotipo-manos.png" alt="" width="54" height="54">
       <p><strong>Importante:</strong> no somos una fundación ni una ONG. Esta es una <strong>iniciativa de particulares</strong> que empezó con recursos propios y creció con la generosidad de quienes quisieron sumarse desde Colombia y desde el exterior. Administramos las donaciones a título personal, directamente en la zona afectada de <strong>Pereira</strong>, y las distribuimos según las necesidades del momento de las personas más damnificadas. En esta página publicamos <strong>todos los comprobantes</strong>: lo recaudado, lo comprado y lo entregado. Esta es una iniciativa temporal, de buena fe y de puertas abiertas: cualquier duda, escríbenos.</p>
     </div>
     <div class="aviso verificacion">
-      <div class="icono">✔️</div>
+      <img class="icono-img" src="assets/icono-verificacion.png" alt="" width="54" height="54" loading="lazy">
       <p><strong>Cómo verificamos cada donación:</strong> cuando entra un aporte, primero queda <strong>en verificación</strong>. Comprobamos en el banco que el dinero llegó de verdad y revisamos el comprobante uno por uno. Solo después aparece publicado en la lista de abajo y suma a las cuentas. <span id="avisoPendientes"></span></p>
+    </div>
+
+    <div class="simbolos">
+      <figure>
+        <img src="assets/viaducto.png" alt="Viaducto César Gaviria Trujillo" width="420" height="223" loading="lazy">
+        <figcaption>El viaducto</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/bolivar.png" alt="Monumento al Bolívar desnudo" width="160" height="160" loading="lazy">
+        <figcaption>El Bolívar</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/paisaje-cafetero.png" alt="Paisaje cultural cafetero" width="160" height="160" loading="lazy">
+        <figcaption>El paisaje cafetero</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/corazon-colombia.png" alt="Corazón con la bandera de Colombia" width="160" height="160" loading="lazy">
+        <figcaption>Nuestra gente</figcaption>
+      </figure>
     </div>
   </section>
 
@@ -267,7 +331,10 @@
         <div class="reporte-preview" id="repPreview"></div>
         <button class="btn btn-primario" type="submit" id="repBtn" style="margin-top:18px">Enviar mi donación</button>
         <div class="reporte-msg" id="repMsg"></div>
-        <div class="nota-ia">🤖 Tu comprobante será leído por IA y verificado por nosotros antes de publicarse. No subas datos que no quieras hacer públicos.</div>
+        <div class="nota-ia">
+          <img src="assets/icono-ia.png" alt="" width="34" height="34" loading="lazy">
+          <span>Tu comprobante será leído por inteligencia artificial y verificado por nosotros antes de publicarse. No subas datos que no quieras hacer públicos.</span>
+        </div>
       </form>
     </div>
   </section>
@@ -321,6 +388,8 @@
 </main>
 
 <footer>
+  <img class="lockup" src="assets/unidos-por-pereira.png" width="560" height="560"
+       alt="Unidos por Pereira" loading="lazy">
   <div class="franja"></div>
   <p><strong>Puente Solidario · Unidos por Pereira</strong></p>
   <p id="footerContacto"></p>
@@ -364,6 +433,27 @@ if (!C) {
 }
 
 var fmt = C.fmt, fechaBonita = C.fechaBonita, esc = C.esc, imagenSegura = C.imagenSegura;
+
+/* ================= iconos de la marca =================
+   Elige la ilustración que corresponde a una necesidad o a una categoría
+   de gasto, buscando palabras clave. Si no encaja ninguna, no pone icono. */
+var ICONOS = [
+  [/aliment|mercado|comida|perecede|merca|desayun|almuerz/i, 'icono-alimentos.png'],
+  [/lintern|pila|bater|luz|linter/i,                          'icono-linterna.png'],
+  [/carpa|toldo|refugi|cambuch/i,                             'icono-carpa.png'],
+  [/aseo|higien|jab[oó]n|cepill|pañal|shampoo|champ/i,        'icono-aseo.png'],
+  [/ropa|cobij|toalla|abrigo|manta|frazada|s[aá]bana/i,       'icono-cobijas.png'],
+  [/efectivo|dinero|plata|urgen|entrega en efectivo/i,        'icono-donacion.png'],
+  [/transporte|gasolin|flete|acarreo|combustib/i,             'icono-transferencia.png']
+];
+function iconoDe(texto) {
+  var t = String(texto || '');
+  for (var i = 0; i < ICONOS.length; i++) if (ICONOS[i][0].test(t)) return ICONOS[i][1];
+  return null;
+}
+function imgIcono(nombre, tam) {
+  return '<img src="assets/' + nombre + '" alt="" width="' + tam + '" height="' + tam + '" loading="lazy">';
+}
 
 /* ================= lightbox ================= */
 function abrirLightbox(src, pie) {
@@ -511,7 +601,9 @@ function render(data) {
 
   /* --- necesidades --- */
   $('necesidadesChips').innerHTML = (config.necesidades || []).map(function (n) {
-    return '<div class="chip">' + esc(n) + '</div>';
+    var ico = iconoDe(n);
+    return '<div class="chip' + (ico ? '' : ' sin-icono') + '">' +
+      (ico ? imgIcono(ico, 28) : '') + '<span>' + esc(n) + '</span></div>';
   }).join('');
 
   /* --- donaciones verificadas --- */
@@ -548,10 +640,11 @@ function render(data) {
     $('gastosVacio').style.display = 'block';
   } else {
     $('tablaGastos').querySelector('tbody').innerHTML = gastos.map(function (g, i) {
+      var cat = g.categoria || 'Otros', ico = iconoDe(cat);
       return '<tr>' +
         '<td>' + esc(fechaBonita(g.fecha)) + '</td>' +
         '<td>' + esc(g.descripcion) + '</td>' +
-        '<td>' + esc(g.categoria || 'Otros') + '</td>' +
+        '<td><span class="cat">' + (ico ? imgIcono(ico, 26) : '') + esc(cat) + '</span></td>' +
         '<td class="monto">' + esc(fmt(g.monto, 'COP')) + '</td>' +
         '<td>' + (imagenSegura(g.comprobante)
           ? '<button class="btn-comp" data-comp="gas" data-i="' + i + '">📎 Ver comprobante</button>'
@@ -565,8 +658,9 @@ function render(data) {
     var max = libro.egresos.porCategoria[0].monto || 1;
     $('desgloseCard').style.display = 'block';
     $('desglose').innerHTML = libro.egresos.porCategoria.map(function (c) {
+      var ico = iconoDe(c.categoria);
       return '<div class="barra-fila">' +
-        '<div>' + esc(c.categoria) + '</div>' +
+        '<div class="cat">' + (ico ? imgIcono(ico, 24) : '') + esc(c.categoria) + '</div>' +
         '<div class="barra-pista"><div class="barra-relleno" style="width:' + Math.max(2, Math.round(c.monto / max * 100)) + '%"></div></div>' +
         '<div class="cant">' + esc(fmt(c.monto, 'COP')) + '</div>' +
         '</div>';

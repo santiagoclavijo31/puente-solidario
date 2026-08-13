@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Administración · Puente Solidario</title>
 <meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#1d3260">
 <style>
   :root{
     --bg:#f4f3ef; --surface:#fff; --ink:#26221c; --ink-2:#5c564c; --ink-3:#8a8478;
@@ -20,7 +24,8 @@
   .oculto{display:none!important}
 
   .topbar{background:var(--azul-osc);color:#fff;padding:12px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-  .topbar .titulo{font-weight:800;font-size:.98rem}
+  .topbar .titulo{font-weight:800;font-size:.98rem;display:flex;align-items:center;gap:10px}
+  .topbar .titulo img{width:32px;height:32px;flex:none}
   .topbar .der{margin-left:auto;display:flex;align-items:center;gap:12px;font-size:.85rem;flex-wrap:wrap}
   .topbar a{color:#cdd8ef;text-decoration:none;font-weight:600}
   .topbar .quien{color:#9fb0d4;font-size:.78rem}
@@ -39,7 +44,9 @@
 
   .centrado{max-width:420px;margin:8vh auto 0;padding:32px 30px}
   .centrado .logo{font-size:2rem;text-align:center;margin-bottom:8px}
+  .centrado .logo img{width:100%;max-width:230px;margin:0 auto 6px;height:auto}
   .centrado h1,.centrado .sub{text-align:center}
+  h2 .ico, .panel h2 .ico{width:26px;height:26px;vertical-align:-6px;margin-right:6px}
 
   label{display:block;font-size:.82rem;font-weight:700;color:var(--ink-2);margin:14px 0 5px}
   input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:9px;font-size:.95rem;
@@ -172,7 +179,7 @@
 <body>
 
 <div class="topbar">
-  <div class="titulo">🤝🇨🇴 Puente Solidario · Administración</div>
+  <div class="titulo"><img src="assets/sello.png" alt="" width="32" height="32"> Puente Solidario · Administración</div>
   <div class="der">
     <span class="quien" id="quien"></span>
     <a href="index.html" target="_blank" rel="noopener">Ver página pública ↗</a>
@@ -183,6 +190,12 @@
 
 <main>
 
+  <!-- CARGANDO (se ve mientras Firebase arranca, para no dejar la pantalla vacía) -->
+  <div id="vistaCargando" class="card centrado">
+    <div class="logo"><img src="assets/logo-horizontal.png" alt="Puente Solidario" width="900" height="392"></div>
+    <p class="sub" style="margin-bottom:0">Conectando…</p>
+  </div>
+
   <!-- SIN CONFIGURAR -->
   <div id="vistaSetup" class="card centrado oculto">
     <div class="logo">⚙️</div>
@@ -192,7 +205,7 @@
 
   <!-- LOGIN -->
   <div id="vistaLogin" class="card centrado oculto">
-    <div class="logo">🔐</div>
+    <div class="logo"><img src="assets/logo-horizontal.png" alt="Puente Solidario" width="900" height="392"></div>
     <h1>Acceso administradores</h1>
     <p class="sub">Solo para las dos personas que administran las donaciones.</p>
     <form id="formLogin">
@@ -224,7 +237,7 @@
     <!-- ================= VERIFICACIÓN ================= -->
     <div id="tab-verificacion" class="seccion">
       <div class="card panel">
-        <h2>Bandeja de verificación</h2>
+        <h2><img class="ico" src="assets/icono-verificacion.png" alt="" width="26" height="26">Bandeja de verificación</h2>
         <p class="sub">Aquí llega todo: lo que reportan los donantes desde la página y lo que registras tú.
           Revisa el comprobante, corrige lo que haga falta y verifica. <strong>Nada se publica hasta que tú lo verifiques.</strong></p>
         <div id="listaVerif"></div>
@@ -234,7 +247,7 @@
     <!-- ================= DONACIONES ================= -->
     <div id="tab-donaciones" class="seccion oculto">
       <div class="card panel">
-        <h2>Registrar una donación</h2>
+        <h2><img class="ico" src="assets/icono-donacion.png" alt="" width="26" height="26">Registrar una donación</h2>
         <p class="sub">Quedará en la bandeja “Por verificar”. Cuando la verifiques, se publica y suma a las cuentas.</p>
         <form id="formDon">
           <div class="fila">
@@ -332,7 +345,7 @@
     <!-- ================= CONTABILIDAD ================= -->
     <div id="tab-contabilidad" class="seccion oculto">
       <div class="card panel">
-        <h2>Libro de cuentas</h2>
+        <h2><img class="ico" src="assets/icono-verificacion.png" alt="" width="26" height="26">Libro de cuentas</h2>
         <p class="sub">Calculado automáticamente a partir de todo lo verificado. Estas cifras son las que ve el público.</p>
         <div id="libro"></div>
       </div>
@@ -344,7 +357,7 @@
       </div>
 
       <div class="card panel">
-        <h2>🤖 Auditoría con IA</h2>
+        <h2><img class="ico" src="assets/icono-ia.png" alt="" width="26" height="26">Auditoría con IA</h2>
         <p class="sub">La IA revisa el libro completo (sin fotos ni datos bancarios) y te dice qué está bien, qué falta y qué corregir.
           Los números los calcula el sistema, no la IA: la IA solo los interpreta.</p>
         <button class="btn btn-azul" id="btnAuditar">Auditar mis cuentas con IA</button>
@@ -353,7 +366,7 @@
       </div>
 
       <div class="card panel">
-        <h2>Copia de seguridad</h2>
+        <h2><img class="ico" src="assets/icono-seguridad.png" alt="" width="26" height="26">Copia de seguridad</h2>
         <p class="sub">Descarga toda la contabilidad en Excel/CSV para guardarla o revisarla aparte.</p>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <button class="btn btn-borde" id="btnCsvDon">⬇ Donaciones (CSV)</button>
@@ -372,7 +385,7 @@
     <!-- ================= CONFIG ================= -->
     <div id="tab-config" class="seccion oculto">
       <div class="card panel">
-        <h2>Datos para donar y contacto</h2>
+        <h2><img class="ico" src="assets/icono-transferencia.png" alt="" width="26" height="26">Datos para donar y contacto</h2>
         <p class="sub">Esto es lo que ven los donantes en la sección “Cómo donar”.</p>
         <form id="formCfg">
           <label>Contacto público (WhatsApp, correo…)</label>
@@ -436,10 +449,22 @@ const $ = id => document.getElementById(id);
 // (por ejemplo, si al publicar el sitio se olvidó subir ese archivo).
 const C = window.Contabilidad;
 if(!C){
+  $('vistaCargando').classList.add('oculto');
   $('vistaSetup').classList.remove('oculto');
   $('setupTexto').textContent = 'Falta el archivo contabilidad.js. Súbelo junto a admin.html y recarga la página.';
   throw new Error('Falta contabilidad.js');
 }
+
+// Si Firebase no contesta (conexión muy lenta o caída), se avisa en vez de
+// dejar al administrador mirando una pantalla que no avanza.
+setTimeout(() => {
+  const c = $('vistaCargando');
+  if(c && !c.classList.contains('oculto')){
+    c.querySelector('.sub').textContent = navigator.onLine
+      ? 'Está tardando más de lo normal en conectar con Firebase. Espera un momento o recarga la página.'
+      : 'Sin conexión a internet. Conéctate y recarga la página.';
+  }
+}, 12000);
 
 const fmt = C.fmt, fechaBonita = C.fechaBonita, esc = C.esc, hoy = C.hoyISO;
 const imagenSegura = C.imagenSegura;
@@ -465,7 +490,10 @@ let libro = null;
 /* ---------------- arranque ---------------- */
 const configurado = window.FIREBASE_CONFIG && !String(window.FIREBASE_CONFIG.apiKey || '').includes('PEGA');
 
+function ocultarCargando(){ $('vistaCargando').classList.add('oculto'); }
+
 function mostrarSetup(texto){
+  ocultarCargando();
   $('vistaSetup').classList.remove('oculto');
   if(texto) $('setupTexto').textContent = texto;
 }
@@ -481,6 +509,7 @@ if(!configurado){
     auth = firebase.auth();
     auth.onAuthStateChanged(user => {
       usuario = user;
+      ocultarCargando();
       if(user){
         $('vistaLogin').classList.add('oculto');
         $('vistaApp').classList.remove('oculto');

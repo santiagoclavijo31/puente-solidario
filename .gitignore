@@ -2,3 +2,8 @@ node_modules/
 .netlify/
 .DS_Store
 Thumbs.db
+
+# Ilustraciones originales de 4096 px (~190 MB). Son los archivos fuente:
+# se quedan en tu computador. Al repositorio solo suben las versiones ya
+# recortadas y optimizadas para la web (assets/*.png sin el prefijo hf_).
+assets/hf_*.png
